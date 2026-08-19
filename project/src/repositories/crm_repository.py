@@ -11,7 +11,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.ssl_ import create_urllib3_context
 
 from ..conts import CRM_MAX_RETRIES, CRM_BACKOFF_FACTOR, HEALTH_CHECK_TIMEOUT_SECONDS
-from .splunk_repository import SplunkRepository
+from .opensearch_repository import OpenSearchRepository
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -79,7 +79,7 @@ class CrmRepository:
 
     @staticmethod
     def is_healthy(flow_id):
-        SplunkRepository.log_event(status="STARTING", content={"url": CrmRepository.CRM_SOA_URL}, flow_id=flow_id, level="INFO")
+        OpenSearchRepository.log_event(status="STARTING", content={"url": CrmRepository.CRM_SOA_URL}, flow_id=flow_id, level="INFO")
         is_healthy = False
         error_message = ""
         try:
@@ -89,13 +89,13 @@ class CrmRepository:
             is_healthy = True
         except Exception as err:
             error_message = repr(err)
-            SplunkRepository.log_event(status="ERROR", content={"error": error_message}, flow_id=flow_id, level="ERROR")
-        SplunkRepository.log_event(status="FINISHED", content={"url": CrmRepository.CRM_SOA_URL, "is_healthy": is_healthy}, flow_id=flow_id, level="INFO")
+            OpenSearchRepository.log_event(status="ERROR", content={"error": error_message}, flow_id=flow_id, level="ERROR")
+        OpenSearchRepository.log_event(status="FINISHED", content={"url": CrmRepository.CRM_SOA_URL, "is_healthy": is_healthy}, flow_id=flow_id, level="INFO")
         return is_healthy, error_message
 
     @staticmethod
     def send_to_crm(body: dict, flow_id: str) -> dict:
-        SplunkRepository.log_event(status="STARTING", content={"url": CrmRepository.CRM_SOA_URL, "body": body}, flow_id=flow_id, level="INFO")
+        OpenSearchRepository.log_event(status="STARTING", content={"url": CrmRepository.CRM_SOA_URL, "body": body}, flow_id=flow_id, level="INFO")
         response_data = {}
         last_error = None
         last_response_body = None
@@ -111,7 +111,7 @@ class CrmRepository:
                     crm_message = response_data.get("Message", "Unknown CRM error")
                     raise ValueError(f"CRM returned failure status: Status={crm_status}, Message={crm_message}")
 
-                SplunkRepository.log_event(status="FINISHED", content={"crm_success": True, "http_status": response.status_code, "response": response_data}, flow_id=flow_id, level="INFO")
+                OpenSearchRepository.log_event(status="FINISHED", content={"crm_success": True, "http_status": response.status_code, "response": response_data}, flow_id=flow_id, level="INFO")
                 return response_data
             except Exception as err:
                 last_error = err
@@ -120,6 +120,6 @@ class CrmRepository:
                 if attempt < CRM_MAX_RETRIES:
                     time.sleep(CRM_BACKOFF_FACTOR * attempt)
 
-        SplunkRepository.log_event(status="ERROR", content={"error": repr(last_error), "crm_success": False, "attempts": CRM_MAX_RETRIES, "response": response_data, "response_body": last_response_body}, flow_id=flow_id, level="ERROR")
-        SplunkRepository.log_event(status="FINISHED", content={"url": CrmRepository.CRM_SOA_URL}, flow_id=flow_id, level="INFO")
+        OpenSearchRepository.log_event(status="ERROR", content={"error": repr(last_error), "crm_success": False, "attempts": CRM_MAX_RETRIES, "response": response_data, "response_body": last_response_body}, flow_id=flow_id, level="ERROR")
+        OpenSearchRepository.log_event(status="FINISHED", content={"url": CrmRepository.CRM_SOA_URL}, flow_id=flow_id, level="INFO")
         return response_data

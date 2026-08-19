@@ -13,7 +13,7 @@ import httpx
 from dotenv import load_dotenv
 from openai import AzureOpenAI
 
-from template_service.repositories.splunk_repository import SplunkRepository
+from template_service.repositories.opensearch_repository import OpenSearchRepository
 
 load_dotenv()
 
@@ -24,7 +24,7 @@ class GptFeatureNameRepository:
 
     @staticmethod
     def run_feature(items_list_text, source_text, flow_id):
-        SplunkRepository.log_event(status="STARTING", content={"source_length": len(source_text)}, flow_id=flow_id, level="INFO")
+        OpenSearchRepository.log_event(status="STARTING", content={"source_length": len(source_text)}, flow_id=flow_id, level="INFO")
         response_text = ""
         try:
             response = GptFeatureNameRepository.client.chat.completions.create(
@@ -113,6 +113,6 @@ class GptFeatureNameRepository:
             )
             response_text = response.choices[0].message.content
         except Exception as err:
-            SplunkRepository.log_event(status="ERROR", content={"error": repr(err)}, flow_id=flow_id, level="ERROR")
-        SplunkRepository.log_event(status="FINISHED", content={"response_length": len(response_text)}, flow_id=flow_id, level="INFO")
+            OpenSearchRepository.log_event(status="ERROR", content={"error": repr(err)}, flow_id=flow_id, level="ERROR")
+        OpenSearchRepository.log_event(status="FINISHED", content={"response_length": len(response_text)}, flow_id=flow_id, level="INFO")
         return json.loads(response_text)

@@ -1,25 +1,25 @@
-FROM        docker-local-repo.repo/general/builders/python:3.12.8 AS builder
+FROM        python:3.12.8-slim-bookworm AS builder
+COPY        --from=ghcr.io/astral-sh/uv:0.10.9 /uv /bin/uv
 WORKDIR     /src
 
 ENV         PYTHONUNBUFFERED=1 \
-            PYTHONDONTWRITEBYTECODE=1
+            PYTHONDONTWRITEBYTECODE=1 \
+            UV_COMPILE_BYTECODE=1 \
+            UV_LINK_MODE=copy
 
-COPY        requirements.txt ./
-RUN         pip3 install --timeout=1000 -r requirements.txt
-RUN         poetry config virtualenvs.in-project true
-
-COPY        pyproject.toml poetry.lock* README.md ./
-RUN         poetry install --no-interaction --no-ansi --only main
+COPY        pyproject.toml uv.lock README.md ./
+RUN         uv sync --frozen --no-dev --no-install-project
 
 COPY        src ./src
 COPY        static ./static
 COPY        main.py ./
 # --------------------------------------------------------------------
-FROM        docker-local-repo.repo/general/builders/python:3.12.8 AS runtime
+FROM        python:3.12.8-slim-bookworm AS runtime
 WORKDIR     /src
 
 ENV         PYTHONUNBUFFERED=1 \
-            PYTHONDONTWRITEBYTECODE=1
+            PYTHONDONTWRITEBYTECODE=1 \
+            PATH="/src/.venv/bin:$PATH"
 
 COPY        --from=builder /src/.venv ./.venv
 COPY        --from=builder /src/src ./src
@@ -28,4 +28,4 @@ COPY        --from=builder /src/main.py ./
 
 EXPOSE      8000
 
-CMD         [".venv/bin/uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD         ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

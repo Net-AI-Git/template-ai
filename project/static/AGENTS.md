@@ -10,7 +10,7 @@ Static assets served by FastAPI — primarily the Swagger UI bundle for offline 
 ## Coding Rules (specific to this directory)
 - Files here are **third-party assets**, kept locally for offline / air-gapped environments.
 - Replace the entire file when upgrading — do not hand-edit minified vendor code.
-- Pin the Swagger UI version in [`../README.md`](../README.md:1) or [`../requirements.txt`](../requirements.txt:1) so upgrades are explicit.
+- Pin the Swagger UI version in [`../README.md`](../README.md:1) so upgrades are explicit.
 - Referenced from [`../src/routes/docs.py`](../src/routes/docs.py:1) via FastAPI's `StaticFiles` mount.
 
 ## Forbidden in this directory

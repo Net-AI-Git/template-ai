@@ -23,4 +23,3 @@ Postman collections + environments for manually exercising the microservice's HT
 
 ## See Also
 - [`../src/routes/AGENTS.md`](../src/routes/AGENTS.md:1) — the API surface the collections exercise.
-- [`../test_main.http`](../test_main.http:1) — lightweight HTTP scratch file (in-IDE alternative to Postman).

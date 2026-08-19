@@ -1,11 +1,11 @@
-# Phase 3 — Error Handling & Splunk Logging (Hardening)
+# Phase 3 — Error Handling & OpenTelemetry Logging (Hardening)
 
 > Code generated → [`02-code-layout.md`](02-code-layout.md) | Validated → [`03-code-quality.md`](03-code-quality.md)
 > Repos → [`project/src/repositories/AGENTS.md`](../../project/src/repositories/AGENTS.md)
 
 ## SECTION 1: THE SINGLE TRY/EXCEPT PATTERN
 
-> Why exactly one, at the top of each function: every failure then produces exactly one ERROR event in Splunk, at the level that owns the operation, with the full stack trace intact. Nested handlers multiply events for a single fault and swallow the frames that identify where it started — which makes a production trace unreadable.
+> Why exactly one, at the top of each function: every failure then produces exactly one ERROR event in OpenSearch, at the level that owns the operation, with the full stack trace intact. Nested handlers multiply events for a single fault and swallow the frames that identify where it started — which makes a production trace unreadable.
 
 - Every function MUST have **exactly one** `try/except Exception` block wrapping all core logic.
 - No multiple, nested, or try/except inside helpers.
@@ -18,7 +18,7 @@
 - Errors bubble up to the caller's single top-level try/except.
 
 ## SECTION 3: NO SILENT FAILURES
-- Every `except` MUST log to Splunk with `level="ERROR"`. No `except: pass` or `except: return`.
+- Every `except` MUST log through `OpenSearchRepository` with `level="ERROR"`. No `except: pass` or `except: return`.
 - Error content MUST include `repr(err)` (preserves exception type name).
 - ERROR format: `content={"error": repr(err), "task_data": task_data}`.
 - Any failure = entire function fails. No partial execution or recovery.
@@ -30,7 +30,7 @@
 - `run_*` functions return safe defaults on error (`[]`, `""`, `None`) — NEVER re-raise.
 - Single feature failure MUST NOT crash the entire processing flow.
 
-## SECTION 5: SPLUNK LOG STATUSES
+## SECTION 5: LOG STATUSES
 - Repositories: ONLY `STARTING`, `FINISHED`, `ERROR`. No intermediate statuses.
 - Services: ONLY `STARTING`, `FINISHED`, `ERROR`.
 - Orchestrator: ONLY `STARTING`, `FINISHED`, `ERROR`.
@@ -43,8 +43,8 @@
 
 > Why the shape is fixed: dashboards and monitor queries parse these events by field. `content=task_data` verbatim keeps every event queryable on the same keys — a cherry-picked dict silently drops the field a future query needs, and manual timestamps disagree with the infrastructure's own.
 
-- `SplunkRepository.log_event(...)` on a single line.
-- Never pass `process=` — Splunk logs MUST never contain it.
+- `OpenSearchRepository.log_event(...)` on a single line.
+- Never pass `process=` — it is auto-detected by the repository.
 - No manual `time.time()` or duration calculations — timestamps from infrastructure.
 - Pass `task_data` directly as `content` — no cherry-picked dicts or `{**base_ctx}` spreads.
 - STARTING/FINISHED: `content=task_data`. ERROR: `content={"error": repr(err), "task_data": task_data}`.
@@ -54,38 +54,38 @@
 ```python
 # Orchestrator
 def perform_main_flow(task_data, flow_id):
-    SplunkRepository.log_event(status="STARTING", content=task_data, flow_id=flow_id, level="INFO")
+    OpenSearchRepository.log_event(status="STARTING", content=task_data, flow_id=flow_id, level="INFO")
     try:
         matched_feature_codes = task_data.get("matched_feature_codes", [])
         if FEATURE_CODE in matched_feature_codes:
             run_feature_name(task_data, flow_id)
     except Exception as err:
-        SplunkRepository.log_event(status="ERROR", content={"error": repr(err), "task_data": task_data}, flow_id=flow_id, level="ERROR")
-    SplunkRepository.log_event(status="FINISHED", content=task_data, flow_id=flow_id, level="INFO")
+        OpenSearchRepository.log_event(status="ERROR", content={"error": repr(err), "task_data": task_data}, flow_id=flow_id, level="ERROR")
+    OpenSearchRepository.log_event(status="FINISHED", content=task_data, flow_id=flow_id, level="INFO")
     return
 
 # Service
 def run_feature_name(task_data, flow_id):
-    SplunkRepository.log_event(status="STARTING", content=task_data, flow_id=flow_id, level="INFO")
+    OpenSearchRepository.log_event(status="STARTING", content=task_data, flow_id=flow_id, level="INFO")
     try:
         feature_result = GptFeatureNameRepository.run_feature(task_data, flow_id)
         OracleRepository.save_feature_results(task_data, feature_result, flow_id)
     except Exception as err:
-        SplunkRepository.log_event(status="ERROR", content={"error": repr(err), "task_data": task_data}, flow_id=flow_id, level="ERROR")
-    SplunkRepository.log_event(status="FINISHED", content=task_data, flow_id=flow_id, level="INFO")
+        OpenSearchRepository.log_event(status="ERROR", content={"error": repr(err), "task_data": task_data}, flow_id=flow_id, level="ERROR")
+    OpenSearchRepository.log_event(status="FINISHED", content=task_data, flow_id=flow_id, level="INFO")
     return
 
 # GPT Repository
 @staticmethod
 def run_feature(task_data, flow_id):
-    SplunkRepository.log_event(status="STARTING", content=task_data, flow_id=flow_id, level="INFO")
+    OpenSearchRepository.log_event(status="STARTING", content=task_data, flow_id=flow_id, level="INFO")
     response_text = ""
     try:
         response = GptFeatureNameRepository.client.chat.completions.create(model=os.getenv("AZURE_OPENAI_DEPLOYMENT_NAME"), seed=151, top_p=1, messages=[...])
         response_text = response.choices[0].message.content
     except Exception as err:
-        SplunkRepository.log_event(status="ERROR", content={"error": repr(err), "task_data": task_data}, flow_id=flow_id, level="ERROR")
-    SplunkRepository.log_event(status="FINISHED", content=task_data, flow_id=flow_id, level="INFO")
+        OpenSearchRepository.log_event(status="ERROR", content={"error": repr(err), "task_data": task_data}, flow_id=flow_id, level="ERROR")
+    OpenSearchRepository.log_event(status="FINISHED", content=task_data, flow_id=flow_id, level="INFO")
     return response_text
 ```
 

@@ -8,7 +8,7 @@ OUTPUT_DIR = Path(__file__).parent
 
 HEADERS = [
     "Alert Name",
-    "SPL Query",
+    "PPL Query",
     "Description",
     "Affected Services",
     "Severity Level",
@@ -28,22 +28,23 @@ CONTACT_INFO = (
 ALERT_FREQUENCY = "Every 10 minutes"
 SEVERITY = "Critical"
 
-SPL_TEMPLATE = (
-    'index="<SPLUNK_INDEX>" sourcetype="{sourcetype}" earliest=-15m\n'
-    "| spath path=process output=proc_name\n"
-    "| spath path=status output=evt_status\n"
-    '| search proc_name="is_healthy*" evt_status="ERROR"\n'
-    "| spath path=content.error output=error\n"
-    "| stats latest(_time) as last_failure latest(error) as last_error count by proc_name\n"
+PPL_TEMPLATE = (
+    "source=<OPENSEARCH_LOG_INDEX_PATTERN>\n"
+    "| where `resource.attributes.service.name` = '{service_name}'\n"
+    "| where time >= date_sub(now(), INTERVAL 15 MINUTE)\n"
+    "| where severityText = 'ERROR'\n"
+    "| spath input=body path=process output=process\n"
+    "| where process LIKE 'is_healthy%'\n"
+    "| stats count() as count by process\n"
     "| where count > 0\n"
-    '| eval last_failure=strftime(last_failure, "%Y-%m-%d %H:%M:%S")\n'
-    "| sort -count"
+    "| sort - count"
 )
 
 ROWS = [
     {
         "alert_name": "<ALERT_NAME>",
-        "sourcetype": "<SPLUNK_SOURCETYPE>",
+        "service_name": "<OTEL_SERVICE_NAME>",
+        "microservice_slug": "<microservice_slug>",
         "description": (
             "Triggered when the /monitor endpoint of <microservice_slug> reports "
             "any external dependency as unhealthy (<comma-separated dependency labels>)."
@@ -86,7 +87,7 @@ def build_workbook(row_data):
         cell.alignment = Alignment(wrap_text=True, vertical="center", horizontal="center")
     for column_index, width in enumerate(COLUMN_WIDTHS, start=1):
         worksheet.column_dimensions[get_column_letter(column_index)].width = width
-    values = [row_data["alert_name"], SPL_TEMPLATE.format(sourcetype=row_data["sourcetype"]), row_data["description"], row_data["affected_services"], SEVERITY, build_action_for_noc(row_data["url"], row_data["openshift_app"]), CONTACT_INFO, ALERT_FREQUENCY]
+    values = [row_data["alert_name"], PPL_TEMPLATE.format(service_name=row_data["service_name"]), row_data["description"], row_data["affected_services"], SEVERITY, build_action_for_noc(row_data["url"], row_data["openshift_app"]), CONTACT_INFO, ALERT_FREQUENCY]
     for column_index, value in enumerate(values, start=1):
         cell = worksheet.cell(row=2, column=column_index, value=value)
         cell.alignment = body_alignment
@@ -98,7 +99,7 @@ def build_workbook(row_data):
 
 def main():
     for row_data in ROWS:
-        output_file = OUTPUT_DIR / f"{row_data['sourcetype']}_alerts.xlsx"
+        output_file = OUTPUT_DIR / f"{row_data['microservice_slug']}_alerts.xlsx"
         workbook = build_workbook(row_data)
         workbook.save(output_file)
         print(f"Wrote {output_file}")

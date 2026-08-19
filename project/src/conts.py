@@ -1,5 +1,5 @@
-#splunk
-SPLUNK_APP_NAME = "<FILL_ME>"
+#opentelemetry
+OTEL_SERVICE_NAME = "<FILL_ME>"
 
 #crm
 CRM_MAX_RETRIES = 3

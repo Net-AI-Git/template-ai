@@ -29,7 +29,7 @@ Confirm the PDA task the branch was opened for is actually complete and safe. Re
 
 ### Step 3 — Read the full diff and the documented logic
 - Read the actual content of every changed file (or the relevant hunks for large files) so criteria are judged against real code, not filenames.
-- Enumerate and read every document under [`project/docs/`](../../../project/docs/): the `spec/` files, every SDD under `SDD/`, and top-level `*.md` (e.g. `splunk.md`). These define the logic that must still hold. Read fresh each run — do not assume a fixed set.
+- Enumerate and read every document under [`project/docs/`](../../../project/docs/): the `spec/` files, every SDD under `SDD/`, and top-level `*.md` (e.g. `opensearch.md`). These define the logic that must still hold. Read fresh each run — do not assume a fixed set.
 - For a large diff or many docs, fan out the read-only inspection with the `Agent` tool (`Explore` subagent) — one subagent per Success Criterion or per doc — each returning whether the current code satisfies it. Synthesize the results yourself; this changes nothing about coverage.
 
 ### Step 4 — Verify the three checks

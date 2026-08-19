@@ -1,12 +1,12 @@
 # Phase 0 — Teach Lesson (Read Before Writing ANY Code)
 
-> MANDATORY: This file governs every feature, repository, service, DB call, Splunk log, monitor query, and Redis call. It is a **pointer index** — it does not restate rules, only points to where each rule lives. The ruleset stays resident for the whole session; use Section 2 to look up the files that govern the task type at hand rather than re-reading everything per task.
+> MANDATORY: This file governs every feature, repository, service, DB call, OpenTelemetry log, OpenSearch query, and Redis call. It is a **pointer index** — it does not restate rules, only points to where each rule lives. The ruleset stays resident for the whole session; use Section 2 to look up the files that govern the task type at hand rather than re-reading everything per task.
 > Next phases: [`02-code-layout.md`](02-code-layout.md) → [`03-code-quality.md`](03-code-quality.md) → [`04-error-and-logging.md`](04-error-and-logging.md).
 
 ## SECTION 1: ARCHITECTURE (one-line map)
 
 ```
-routes/ → services/ → repositories/ → external (Oracle / CRM / GPT / Redis / Splunk)
+routes/ → services/ → repositories/ → external (Oracle / CRM / GPT / Redis / OpenSearch / OpenTelemetry)
                 ↑
             schemas/ (Pydantic only)
 ```
@@ -20,8 +20,8 @@ For every task type below, read the listed files **in order** before writing cod
 - **New repository (or new repo method)** → [`02-code-layout.md`](02-code-layout.md) Section 1 → [`repositories/AGENTS.md`](../../project/src/repositories/AGENTS.md:1) → [`04-error-and-logging.md`](04-error-and-logging.md).
 - **New service** → [`02-code-layout.md`](02-code-layout.md) Sections 4, 5 → [`services/AGENTS.md`](../../project/src/services/AGENTS.md:1) → [`04-error-and-logging.md`](04-error-and-logging.md).
 - **DB connection / new Oracle method** → [`repositories/AGENTS.md`](../../project/src/repositories/AGENTS.md:1) → [`02-code-layout.md`](02-code-layout.md) Section 3 (SQL placement).
-- **Splunk log** → [`04-error-and-logging.md`](04-error-and-logging.md) → [`splunk_repository.py`](../../project/src/repositories/splunk_repository.py:1).
-- **Monitor (Splunk query)** → [`splunk_repository.py`](../../project/src/repositories/splunk_repository.py:1) (`get_data_from_splunk`, `publish_metrics`) → [`04-error-and-logging.md`](04-error-and-logging.md).
+- **OpenTelemetry log** → [`04-error-and-logging.md`](04-error-and-logging.md) → [`opensearch_repository.py`](../../project/src/repositories/opensearch_repository.py:1).
+- **Monitor (OpenSearch PPL query)** → [`opensearch_repository.py`](../../project/src/repositories/opensearch_repository.py:1) (`get_data_from_opensearch`, `publish_metrics`) → [`04-error-and-logging.md`](04-error-and-logging.md).
 - **Redis usage** → [`redis_repository.py`](../../project/src/repositories/redis_repository.py:1) → [`02-code-layout.md`](02-code-layout.md) Section 3 (constants placement).
 - **GPT / LLM repository** → [`repositories/AGENTS.md`](../../project/src/repositories/AGENTS.md:1) → [`reference/gpt_feature_name_repository.py`](reference/gpt_feature_name_repository.py:1).
 - **CRM call** → [`repositories/AGENTS.md`](../../project/src/repositories/AGENTS.md:1).

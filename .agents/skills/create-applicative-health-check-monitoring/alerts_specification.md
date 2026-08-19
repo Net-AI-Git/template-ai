@@ -1,6 +1,6 @@
 # Alerts Specification — <PROJECT_DISPLAY_NAME> Project
 
-Specification of all <N> Splunk alerts for the <PROJECT_DISPLAY_NAME> project. Mirrors the columns of the per-microservice Excel files.
+Specification of all <N> OpenSearch alerts for the <PROJECT_DISPLAY_NAME> project. Mirrors the columns of the per-microservice Excel files.
 
 ---
 
@@ -21,7 +21,7 @@ Specification of all <N> Splunk alerts for the <PROJECT_DISPLAY_NAME> project. M
 | Column | Value |
 |---|---|
 | **A — Alert Name** | `<ALERT_NAME>` |
-| **B — SPL Query** | See [`splunk_queries.md`](splunk_queries.md) |
+| **B — PPL Query** | See [`opensearch_queries.md`](opensearch_queries.md) |
 | **C — Description** | Triggered when /api/monitor/applicative-health-check reports an unhealthy dependency for <microservice_slug> (<comma-separated dependency labels>). The Redis dependency is included in /applicative-health-check; /redis-queues-check returns queue depth only and is not used for alerting. |
 | **D — Affected Services** | <one-line description of what stage of the pipeline is broken when this microservice is down>. |
 | **E — Severity Level** | Critical |

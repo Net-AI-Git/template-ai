@@ -3,7 +3,7 @@ import os
 from dotenv import load_dotenv
 from pinecone import Pinecone
 
-from .splunk_repository import SplunkRepository
+from .opensearch_repository import OpenSearchRepository
 
 load_dotenv()
 
@@ -17,18 +17,18 @@ class PineconeRepository:
 
     @staticmethod
     def upload_documents(task_data, flow_id):
-        SplunkRepository.log_event(status="STARTING", content=task_data, flow_id=flow_id)
+        OpenSearchRepository.log_event(status="STARTING", content=task_data, flow_id=flow_id)
         try:
             documents = task_data["documents"]
             PineconeRepository.index.upsert(documents, batch_size=100)
         except Exception as err:
-            SplunkRepository.log_event(status="ERROR", content={"error": repr(err), "task_data": task_data}, flow_id=flow_id)
-        SplunkRepository.log_event(status="FINISHED", content=task_data, flow_id=flow_id)
+            OpenSearchRepository.log_event(status="ERROR", content={"error": repr(err), "task_data": task_data}, flow_id=flow_id)
+        OpenSearchRepository.log_event(status="FINISHED", content=task_data, flow_id=flow_id)
         return
 
     @staticmethod
     def fetch_vector_by_id(task_data, flow_id):
-        SplunkRepository.log_event(status="STARTING", content=task_data, flow_id=flow_id)
+        OpenSearchRepository.log_event(status="STARTING", content=task_data, flow_id=flow_id)
         vector_values = None
         try:
             vector_id = task_data["vector_id"]
@@ -36,19 +36,19 @@ class PineconeRepository:
             if vector_id in fetched_vectors:
                 vector_values = fetched_vectors[vector_id]["values"]
         except Exception as err:
-            SplunkRepository.log_event(status="ERROR", content={"error": repr(err), "task_data": task_data}, flow_id=flow_id)
-        SplunkRepository.log_event(status="FINISHED", content=task_data, flow_id=flow_id)
+            OpenSearchRepository.log_event(status="ERROR", content={"error": repr(err), "task_data": task_data}, flow_id=flow_id)
+        OpenSearchRepository.log_event(status="FINISHED", content=task_data, flow_id=flow_id)
         return vector_values
 
     @staticmethod
     def query_index(task_data, flow_id):
-        SplunkRepository.log_event(status="STARTING", content=task_data, flow_id=flow_id)
+        OpenSearchRepository.log_event(status="STARTING", content=task_data, flow_id=flow_id)
         query_response = None
         try:
             query_vector = task_data["query_vector"]
             top_k = task_data["top_k"]
             query_response = PineconeRepository.index.query(vector=query_vector, top_k=top_k, include_metadata=True)
         except Exception as err:
-            SplunkRepository.log_event(status="ERROR", content={"error": repr(err), "task_data": task_data}, flow_id=flow_id)
-        SplunkRepository.log_event(status="FINISHED", content=task_data, flow_id=flow_id)
+            OpenSearchRepository.log_event(status="ERROR", content={"error": repr(err), "task_data": task_data}, flow_id=flow_id)
+        OpenSearchRepository.log_event(status="FINISHED", content=task_data, flow_id=flow_id)
         return query_response

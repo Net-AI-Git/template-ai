@@ -21,7 +21,7 @@
 Two health check endpoints for the <microservice_slug> microservice.
 1) /applicative-health-check verifies live connectivity to: <comma-separated dependency labels>.
 2) /redis-queues-check verifies the Redis queue(s) <REDIS_QUEUE_CONST_NAMES> and reports their current depth.
-Both return is_ok=true/false per dependency. Used to detect production outages and trigger NOC alerts.
+The applicative endpoint returns is_ok=true/false per dependency; the Redis queue endpoint returns queue depth only. Used to detect production outages and trigger NOC alerts.
 ```
 
 ### פירוט (חובה — NOC)

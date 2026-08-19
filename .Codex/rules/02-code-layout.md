@@ -12,7 +12,7 @@
 - GPT repos: `repositories/gpt_<feature_name>_repository.py` — one file per feature.
 - Oracle DB: all features share `repositories/oracle_repository.py` (methods added to same class).
 - CRM: all features share `repositories/crm_repository.py`.
-- Shared infra: `redis_repository.py`, `splunk_repository.py` in `repositories/`.
+- Shared infra: `redis_repository.py`, `opensearch_repository.py` in `repositories/`.
 - Pydantic schemas: all `BaseModel` classes MUST live under `schemas/`.
 - Do NOT create subdirectories per feature. Feature files are self-contained — all logic stays in its own file(s).
 - New feature scope: new service file + new GPT repo file (if LLM) + new methods in oracle/crm repos (if needed) + one call in orchestrator. NO other files modified.
@@ -38,7 +38,7 @@
 
 ## SECTION 4: ORCHESTRATOR CONTRACT
 
-> Why `task_data` + `flow_id` travel whole: every layer logs the same full context to Splunk, so one `flow_id` reconstructs an entire run. Unpacking into positional fields breaks that trace and forces a signature change on every layer whenever a field is added.
+> Why `task_data` + `flow_id` travel whole: every layer logs the same full context through OpenTelemetry, so one `flow_id` reconstructs an entire run in OpenSearch. Unpacking into positional fields breaks that trace and forces a signature change on every layer whenever a field is added.
 
 - Calls only services/repositories. No inline helpers, business logic, or prompts.
 - New feature = exactly one new call to `run_<feature_name>(task_data, flow_id)`.

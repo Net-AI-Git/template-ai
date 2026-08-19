@@ -56,9 +56,10 @@ __blobstorage__
 __queuestorage__
 __azurite_db*__.json
 
-# Poetry lock file
+# Python lock files from other tools
 poetry.lock
+Pipfile.lock
 
-# splunk_audit — local pulled logs, keep the folder only
-project/splunk_audit/audit_log/*
-!project/splunk_audit/audit_log/.gitkeep
+# opensearch_audit — local pulled logs, keep the folder only
+project/opensearch_audit/audit_log/*
+!project/opensearch_audit/audit_log/.gitkeep

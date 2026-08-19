@@ -16,7 +16,7 @@
 
 ## SECTION 2: FORMATTING
 
-> Why one statement per line, however long: `git diff` and Splunk stack traces both work in lines. A wrapped call turns a one-line change into a multi-line diff and points the traceback at a continuation line instead of the statement.
+> Why one statement per line, however long: `git diff` and stack traces both work in lines. A wrapped call turns a one-line change into a multi-line diff and points the traceback at a continuation line instead of the statement.
 
 - Function signatures on a **single line** — no splitting parameters.
 - All code statements on a single line — no multi-line breaks for calls, assignments, dicts, lists.
@@ -37,7 +37,7 @@
 
 ## SECTION 4: CONTROL FLOW
 
-> Why happy path only: this service runs in a controlled environment with fixed, known inputs, and Phase 3's single try/except already catches anything unexpected and logs it to Splunk. A defensive check for a case that cannot occur is untestable, untested code that hides the real failure instead of surfacing it.
+> Why happy path only: this service runs in a controlled environment with fixed, known inputs, and Phase 3's single try/except already catches anything unexpected and logs it through OpenTelemetry. A defensive check for a case that cannot occur is untestable, untested code that hides the real failure instead of surfacing it.
 
 - No single-line loops or list comprehensions used as statements.
 - All `for`/`while` in standard multi-line block format.

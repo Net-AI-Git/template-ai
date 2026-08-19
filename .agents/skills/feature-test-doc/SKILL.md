@@ -26,7 +26,7 @@ If the feature name cannot be resolved to exactly one feature with certainty →
 The layers below are independent read-only lookups — fan them out with the `Agent` tool (`Explore` subagent), one subagent per layer (route/entry-point, service, each repository, GPT/LLM, test data), each returning a structured summary of what that layer does for this feature; then synthesize the summaries yourself. For a small feature, tracing inline is fine — the fan-out is an efficiency mechanism, never a change to what is researched. Trace the full path the feature takes through the code and note, in plain terms, what each layer does:
 - the route / entry point that starts the feature's test;
 - the service that orchestrates the test run;
-- the repositories it calls (external API, GPT / LLM, database, Splunk, etc.);
+- the repositories it calls (external API, GPT / LLM, database, OpenSearch, etc.);
 - if the feature uses an LLM: what is sent to it (the instruction it is given and the values it compares) and how the verdict is read back out of the response;
 - how the feature's output is validated — structure, field types, any format / exact-match rules, and string / value matching;
 - how batched or multi-part inputs inside one case are handled (if applicable);

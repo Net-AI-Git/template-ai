@@ -5,26 +5,19 @@ After cloning, replace every `<FILL_ME>` / `<project-name>` placeholder:
 1. `pyproject.toml` → `name` — set the service name.
 2. `README.md` clone commands below → replace `<project-name>` with the new repo name.
 3. `.env` → fill every `<FILL_ME>` value (copy from the template `.env`, see path at the bottom).
-4. `src/conts.py` → `SPLUNK_APP_NAME` — set the Splunk sourcetype for this service.
-
-Internal build infrastructure (artifactory / docker-local-repo / GitLab host) is pre-wired and works as-is inside the org — do not change it.
+4. `src/conts.py` → `OTEL_SERVICE_NAME` — set the OpenTelemetry service name used by OpenSearch.
 
 #### Local Run
 - Copy the .env file to your local repo, this file contains the environment variables.
 
-- On CMD, install poetry with the requirements file, run: 
+- Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then install the project dependencies:
 ```bash
-pip install -r requirements.txt
+uv sync
 ```
 
-- On CMD, install the project dependencies, run: 
+- Run the uvicorn server:
 ```bash
-poetry install
-```
-
-- Run the uvicorn server 
-```bash
-.venv/Scripts/python -m uvicorn main:app
+uv run uvicorn main:app
 ```
 
 
@@ -34,7 +27,7 @@ poetry install
 - Clone the template into a new project 
 ```bash
 # 1. Clone the existing repository
-git clone https://gitlab.migdal-group.co.il/ai/<project-name>.git
+git clone https://github.com/<organization>/<project-name>.git
  
 # 2. Move into the cloned repository directory
 cd <project-name>
@@ -42,10 +35,10 @@ cd <project-name>
 # 3. Remove the old remote
 git remote remove origin
  
-# 4. (Create a new repo in GitLab manually)
+# 4. (Create a new repository in GitHub manually)
  
 # 5. Add the new remote
-git remote add origin https://gitlab.migdal-group.co.il/ai/*new_repo*.git
+git remote add origin https://github.com/<organization>/<new-repo>.git
  
 # 6. Push all branches to the new repo
 git push --all origin
@@ -57,8 +50,4 @@ git push --tags origin
 git remote -v
 ```
 
-- Copy the .env file to the root   
-Template .env is at:
-```
-\\naswp-ssd2\shared_folders2\Data Analytics\ai-department\technical\template-repo-dot-env\
-```
+- Copy `.env.example` to `.env` in the project root and fill every placeholder.

@@ -8,7 +8,7 @@
 2. [`.Codex/rules/01-teach-lesson.md`](.Codex/rules/01-teach-lesson.md) — Phase 0: what to read before each task type.
 3. [`.Codex/rules/02-code-layout.md`](.Codex/rules/02-code-layout.md) — Phase 1: file structure, naming, layer placement.
 4. [`.Codex/rules/03-code-quality.md`](.Codex/rules/03-code-quality.md) — Phase 2: function size, formatting, minimal code.
-5. [`.Codex/rules/04-error-and-logging.md`](.Codex/rules/04-error-and-logging.md) — Phase 3: single try/except, Splunk logging.
+5. [`.Codex/rules/04-error-and-logging.md`](.Codex/rules/04-error-and-logging.md) — Phase 3: single try/except, OpenTelemetry logging.
 
 Reference implementation: [`.Codex/rules/reference/gpt_feature_name_repository.py`](.Codex/rules/reference/gpt_feature_name_repository.py) — canonical GPT repository shape.
 
@@ -20,11 +20,11 @@ Skill definitions live in [`.agents/skills/`](.agents/skills/). Each reads its r
 - `create-command` / `update-command` — redirect legacy command requests to repository skills.
 - `code-review` — validate changed files against every rule (read-only).
 - `sync-sdd` — reconcile code changes with a chosen SDD.
-- `create-splunk-tech-dashboard` — build a Splunk tech dashboard XML from a service's emitted `SplunkRepository.log_event` events.
+- `create-opensearch-tech-dashboard` — build an OpenSearch technical dashboard from a service's emitted `OpenSearchRepository.log_event` events.
 
 ## Directory-Scoped Standards
 
-Each subdirectory under [`project/src/`](project/src/) has a nested `AGENTS.md` that is binding inside that directory. Codex auto-loads a subdirectory's `AGENTS.md` when it reads files in that directory. The most detailed is [`project/src/repositories/AGENTS.md`](project/src/repositories/AGENTS.md) (Oracle/GPT/CRM/Redis/Splunk + prompt standards). Start at [`project/src/AGENTS.md`](project/src/AGENTS.md).
+Each subdirectory under [`project/src/`](project/src/) has a nested `AGENTS.md` that is binding inside that directory. Codex auto-loads a subdirectory's `AGENTS.md` when it reads files in that directory. The most detailed is [`project/src/repositories/AGENTS.md`](project/src/repositories/AGENTS.md) (Oracle/GPT/CRM/Redis/OpenSearch + prompt standards). Start at [`project/src/AGENTS.md`](project/src/AGENTS.md).
 
 ## Communication & Behavior
 

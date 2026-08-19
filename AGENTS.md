@@ -24,7 +24,7 @@ Skill definitions live in [`.agents/skills/`](.agents/skills/). Each reads its r
 
 ## Directory-Scoped Standards
 
-Each subdirectory under [`project/src/`](project/src/) has a nested `AGENTS.md` that is binding inside that directory. Codex auto-loads a subdirectory's `AGENTS.md` when it reads files in that directory. The most detailed is [`project/src/repositories/AGENTS.md`](project/src/repositories/AGENTS.md) (Oracle/GPT/CRM/Redis/OpenSearch + prompt standards). Start at [`project/src/AGENTS.md`](project/src/AGENTS.md).
+Each subdirectory under [`project/src/`](project/src/) has a nested `AGENTS.md` that is binding inside that directory. Codex auto-loads a subdirectory's `AGENTS.md` when it reads files in that directory. Runtime agent boundaries live in `orchestration/`, `agents/`, `tools/`, and `prompts/`; external-system rules live in `repositories/`. Start at [`project/src/AGENTS.md`](project/src/AGENTS.md).
 
 ## Communication & Behavior
 

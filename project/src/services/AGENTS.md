@@ -1,11 +1,11 @@
 # services/ — Agent Guide
 
 ## Purpose
-Business-flow orchestration. Each file owns one feature end-to-end. Services coordinate repositories — they never talk to external systems directly.
+Business capability execution. Each file owns one feature end-to-end. Services coordinate repositories and may be called by routes, orchestration, or agent tools.
 
 ## Contains
 - One file per feature: `<feature_name>_service.py` (e.g. [`example_feature_service.py`](example_feature_service.py:1)).
-- One orchestrator entry-point: `perform_<flow>_flow(...)` or `run_<feature>(task_data, flow_id)`.
+- One service entry-point: `run_<feature>(task_data, flow_id)`.
 - Sub-functions defined **above** the entry-point — entry-point is always the last function in the file.
 
 ## Coding Rules (specific to this directory)
@@ -20,8 +20,9 @@ Business-flow orchestration. Each file owns one feature end-to-end. Services coo
 - No SQL, no `text(...)`, no SQLAlchemy calls — those live in [`../repositories/`](../repositories/) only.
 - No `openai` / `AzureOpenAI` client construction — that is a GPT repository's job.
 - No HTTP calls to CRM / external APIs — use [`../repositories/`](../repositories/) wrappers.
-- No prompt strings — prompts live inline in their GPT repository (see [`../repositories/AGENTS.md`](../repositories/AGENTS.md:1) Section E).
-- No `current_step` variables — the stack trace is the source of truth.
+- No prompt strings — prompts live in [`../prompts/`](../prompts/).
+- No agent routing, handoffs, checkpoints, approvals, or workflow state — those live in [`../orchestration/`](../orchestration/).
+- No ad hoc `current_step` variables.
 - No type hints, no docstrings, no comments.
 
 ## See Also
@@ -29,3 +30,5 @@ Business-flow orchestration. Each file owns one feature end-to-end. Services coo
 - [`.Codex/rules/03-code-quality.md`](../../../.Codex/rules/03-code-quality.md:1) Section 1 (function size).
 - [`.Codex/rules/04-error-and-logging.md`](../../../.Codex/rules/04-error-and-logging.md:1) — error/log shape for `run_*` functions.
 - [`project/docs/AGENTS.md`](../../docs/AGENTS.md:1) — per-feature SDD layout (no global SDD).
+- [`../tools/AGENTS.md`](../tools/AGENTS.md) — agent-callable adapters into services.
+- [`../orchestration/AGENTS.md`](../orchestration/AGENTS.md) — multi-agent workflow control.

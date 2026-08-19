@@ -7,12 +7,12 @@ Root of the application package. Holds cross-cutting modules (config, constants,
 - [`config.py`](config.py:1) — runtime configuration (env loading, settings objects).
 - [`conts.py`](conts.py:1) — `UPPER_SNAKE_CASE` constants for the whole microservice. New constants go here, never inline.
 - [`dependencies.py`](dependencies.py:1) — FastAPI `Depends` factories (auth, request-scoped objects).
-- Layer subdirectories: [`services/`](services/), [`repositories/`](repositories/), [`routes/`](routes/), [`schemas/`](schemas/). Auxiliary (non-runtime) subdirectories: [`data/`](data/), [`notebooks/`](notebooks/). Each has its own `AGENTS.md`.
+- Runtime layer subdirectories: [`orchestration/`](orchestration/), [`agents/`](agents/), [`tools/`](tools/), [`services/`](services/), [`repositories/`](repositories/), [`routes/`](routes/), [`schemas/`](schemas/), [`prompts/`](prompts/). Auxiliary data lives in [`data/`](data/). Each directory has its own `AGENTS.md`.
 
 ## Coding Rules (specific to this directory)
 - Anything used in ≥2 files moves into [`conts.py`](conts.py:1) (constants). Inline duplication is a smell.
 - [`dependencies.py`](dependencies.py:1) is the **only** place FastAPI dependency factories live.
-- Flat layout — do not create new feature-named subdirectories at this level (see [`.Codex/rules/02-code-layout.md`](../../.Codex/rules/02-code-layout.md:1) Section 1).
+- Flat layout — do not create feature-named subdirectories at this level (see [`.Codex/rules/02-code-layout.md`](../../.Codex/rules/02-code-layout.md:1) Section 1).
 
 ## Forbidden in this directory
 - No domain logic in [`config.py`](config.py:1) — that is infrastructure.

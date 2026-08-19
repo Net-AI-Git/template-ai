@@ -2,6 +2,7 @@
 
 > Code generated → [`02-code-layout.md`](02-code-layout.md) | Validated → [`03-code-quality.md`](03-code-quality.md)
 > Repos → [`project/src/repositories/AGENTS.md`](../../project/src/repositories/AGENTS.md)
+> **Scope:** Sections 1–4 govern services and repositories. Agent, tool, and orchestration lifecycle handling follows the target directory's `AGENTS.md` and MUST preserve framework interrupts, cancellations, checkpoints, and resumable state.
 
 ## SECTION 1: THE SINGLE TRY/EXCEPT PATTERN
 
@@ -12,6 +13,7 @@
 - Structure: STARTING log → try → except (ERROR log) → FINISHED log → return.
 - Catch `Exception` broadly — NOT specific types.
 - ALL logic that produces the return value MUST live inside `try` — nothing between `except` and FINISHED except the FINISHED log itself.
+- Never catch framework control-flow interrupts or cancellation signals as application failures.
 
 ## SECTION 2: HELPER FUNCTIONS — NO TRY/EXCEPT
 - Internal helpers (`parse_llm_response`, `format_payload`, etc.) have NO try/except.
@@ -34,6 +36,7 @@
 - Repositories: ONLY `STARTING`, `FINISHED`, `ERROR`. No intermediate statuses.
 - Services: ONLY `STARTING`, `FINISHED`, `ERROR`.
 - Orchestrator: ONLY `STARTING`, `FINISHED`, `ERROR`.
+- Agents, tools, and orchestration use standard GenAI spans; application lifecycle logs are emitted only at workflow boundaries.
 
 ## SECTION 6: LOG LEVEL POLICY
 - `level="INFO"`: for STARTING, FINISHED.
@@ -90,7 +93,8 @@ def run_feature(task_data, flow_id):
 ```
 
 ## HARDENING CHECKLIST
-- [ ] Every function has exactly ONE try/except (catches `Exception`)
+- [ ] Every service/repository function has exactly ONE try/except (catches `Exception`)
+- [ ] Agent runtime interrupts, cancellations, checkpoints, and resumable state are preserved
 - [ ] STARTING before try, FINISHED after try/except, ERROR inside except
 - [ ] No silent failures — every except logs with `repr(err)`
 - [ ] Helpers have NO try/except (errors bubble up)

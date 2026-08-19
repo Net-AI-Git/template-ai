@@ -3,6 +3,8 @@
 ## Purpose
 Workspace for **named test scenarios / experiments**. Every distinct task that has its own test fixtures, scripts, or analysis gets its **own subdirectory** under [`tests/`](.). This is not a traditional `pytest` mirror tree — each subdirectory is a self-contained experiment package.
 
+Deterministic tests and offline prompt experiments both live here as isolated named scenarios. Prompt experiments never run against production users.
+
 ## Layout — One Subdirectory per Test/Experiment
 
 ```
@@ -32,6 +34,16 @@ tests/
 - External systems (Oracle, Azure OpenAI, CRM, Redis) are mocked inside each test directory. No real network calls without the user's explicit say-so.
 - A test that is no longer relevant is **archived** (move into `tests/_archive/<name>/`), not deleted — historical results matter.
 
+## Prompt A/B Experiments
+- Create one named test directory per prompt experiment.
+- Store the production baseline as `inputs/control.md` and experimental versions as `inputs/candidate_<variant_name>.md`.
+- Store the fixed dataset and expected outcomes under `inputs/`; store captured metrics and model outputs under `outputs/`.
+- Every candidate changes one named hypothesis while preserving the control's input and output contract.
+- Define metrics and the promotion threshold in the experiment `README.md` before running it.
+- The runner loads prompt files from the experiment directory and never changes [`../src/prompts/`](../src/prompts/) during execution.
+- After explicit approval, copy only the winning content into the consumer's production prompt under [`../src/prompts/`](../src/prompts/).
+- Keep the experiment directory as the reproducible record after promotion.
+
 ## Required `README.md` inside each test subdirectory
 Each `<test_name>/README.md` must include:
 - **Goal** — one sentence: what hypothesis or behavior this test verifies.
@@ -51,4 +63,5 @@ Each `<test_name>/README.md` must include:
 
 ## See Also
 - [`../src/data/AGENTS.md`](../src/data/AGENTS.md:1) — shared sample documents.
+- [`../src/prompts/AGENTS.md`](../src/prompts/AGENTS.md:1) — production prompt source of truth.
 - [`.Codex/rules/03-code-quality.md`](../../.Codex/rules/03-code-quality.md:1) — naming + function-size rules apply to test code too.

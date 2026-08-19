@@ -1,7 +1,7 @@
 # Phase 2 — Code Quality
 
 > Phase 1 → [`02-code-layout.md`](02-code-layout.md) | Next → [`04-error-and-logging.md`](04-error-and-logging.md)
-> Repository + prompt specifics → [`project/src/repositories/AGENTS.md`](../../project/src/repositories/AGENTS.md)
+> Repository specifics → [`project/src/repositories/AGENTS.md`](../../project/src/repositories/AGENTS.md) | Prompt specifics → [`project/src/prompts/AGENTS.md`](../../project/src/prompts/AGENTS.md)
 > **Scope:** per-function quality — how each function is written. File / layer / placement decisions live in [`02-code-layout.md`](02-code-layout.md) and are NOT restated here.
 
 ## SECTION 1: FUNCTION SIZE & SPLITTING
@@ -20,7 +20,6 @@
 
 - Function signatures on a **single line** — no splitting parameters.
 - All code statements on a single line — no multi-line breaks for calls, assignments, dicts, lists.
-- **Only exception:** prompt strings in GPT repository methods.
 - Long lines are acceptable — never break them. Extract variables only when reused, not to shorten.
 - No comment-based headers (`# --- Step 1 ---`) inside functions.
 
@@ -31,28 +30,28 @@
 - Every variable MUST have a descriptive, meaningful name — no single-letter variables (`i`, `r`, `e`, `x`).
 - Name must convey purpose: what the variable holds and why it exists.
 - Variables declared **close to first use** — not top-of-function blocks.
-- No `current_step` tracking variables — stack trace provides failure location.
+- No ad hoc `current_step` tracking variables outside declared orchestration state.
 - No intermediate variables for single-use values — inline directly in the call.
 - Variable justified ONLY when used **more than once** or needed for a conditional.
 
 ## SECTION 4: CONTROL FLOW
 
-> Why happy path only: this service runs in a controlled environment with fixed, known inputs, and Phase 3's single try/except already catches anything unexpected and logs it through OpenTelemetry. A defensive check for a case that cannot occur is untestable, untested code that hides the real failure instead of surfacing it.
+> Why validate boundaries only: internal calls use controlled contracts; external, model, tool, and persisted-state boundaries require explicit validation because their data is not controlled by the current function.
 
 - No single-line loops or list comprehensions used as statements.
 - All `for`/`while` in standard multi-line block format.
 - List comprehensions OK only for simple transformations; prefer loops if complex.
-- Assume all inputs/outputs are valid. No defensive edge-case code. Happy path only — unexpected failure → top-level try/except (Phase 3) catches it.
-- The runtime environment is controlled: file names and structure are fixed and known. Code ONLY for the fixed inputs — never handle cases that cannot occur, never generalize beyond them.
+- Validate external, model, tool, and persisted-state boundaries. Internal calls follow their declared contracts without speculative edge-case handling.
+- Code only for supported runtime states and documented recovery paths.
 
 ## SECTION 5: MINIMAL CODE
 
-> Why no comments, docstrings, or type hints: the whole codebase follows one shape — `task_data`/`flow_id` through every layer, one file per feature, one try/except per function. Names carry the intent, and annotations or comments that restate a signature go stale silently and start lying to the next reader. Every line here is a line someone maintains.
+> Why minimal documentation in code: names carry intent; only framework-consumed metadata and required contracts justify annotations or docstrings.
 
 - Write ONLY what is strictly necessary. Every line must justify its existence.
 - No premature abstractions (need 2+ use cases). No boilerplate / scaffolding / stubs.
-- No comments, no docstrings — code is self-documenting via clear naming.
-- No type hints / type annotations on function signatures, parameters, return values, or variables (no `: str`, `: dict`, `-> None`, `-> list[...]`, etc.). Plain Python only — clear naming conveys intent. **Exception:** Pydantic `BaseModel` field declarations (Pydantic requires them).
+- No comments or docstrings except required file headers and tool descriptions consumed by the agent runtime.
+- Type annotations are allowed only where required by Pydantic, FastAPI, or the agent/tool/orchestration runtime. Services and repositories remain plain Python unless their directory guide states otherwise.
 - No unused return values — if no caller reads the result, use a bare `return` (no value).
 - No trivial wrappers: if a function only constructs args (**1–3 lines**) and delegates → inline at call site. **4+ lines** of construction justify a dedicated method — the same threshold [`02-code-layout.md`](02-code-layout.md) Section 3 uses for CRM payloads. Wrappers are also justified by complex logic (loops, conditionals, multi-step). If a shared method already logs STARTING/FINISHED/ERROR → wrappers MUST NOT add duplicate logs.
 
@@ -65,14 +64,14 @@
 ## REVIEW CHECKLIST
 - [ ] Every function ≤ 25 lines (Section 1)
 - [ ] Minimum functions — no unnecessary splitting (Section 1)
-- [ ] All signatures + statements on a single line, except prompts (Section 2)
+- [ ] All signatures + statements on a single line (Section 2)
 - [ ] No comment-header banners inside functions (Section 2)
 - [ ] All variables have descriptive, meaningful names — no single-letter (Section 3)
-- [ ] Variables close to first use, no single-use intermediates, no `current_step` (Section 3)
+- [ ] Variables close to first use, no single-use intermediates, no ad hoc `current_step` outside orchestration state (Section 3)
 - [ ] Loops in multi-line form; comprehensions only for trivial transforms (Section 4)
-- [ ] No edge-case / defensive checks (Section 4)
-- [ ] Code targets only the fixed, known inputs — no handling of impossible cases, no generalization (Section 4)
-- [ ] No comments / docstrings / type hints (except Pydantic `BaseModel` fields) (Section 5)
+- [ ] Validation is limited to external, model, tool, and persisted-state boundaries (Section 4)
+- [ ] Code targets supported runtime states and documented recovery paths (Section 4)
+- [ ] Comments, docstrings, and type hints appear only where explicitly allowed (Section 5)
 - [ ] No unused return values — bare `return` if discarded (Section 5)
 - [ ] No trivial wrappers (1–3 lines of arg construction → inline), no redundant logging (Section 5)
 - [ ] No `DELETE` + `INSERT` for idempotent writes (Section 6)

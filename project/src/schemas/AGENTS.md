@@ -4,14 +4,16 @@
 All Pydantic `BaseModel` declarations. Schemas describe data shapes flowing between layers and across the API boundary — they have no behavior.
 
 ## Contains
-- A single shared `Request` in [`request.py`](request.py:1) and a single shared `Response` in [`response.py`](response.py:1), reused across every feature. Do NOT create a schema file per feature.
+- A shared API `Request` in [`request.py`](request.py:1) and `Response` in [`response.py`](response.py:1).
+- Shared agent context, workflow state, tool input/output, and structured result models in `agent.py` when required.
+- Do NOT create a schema file per feature, agent, tool, or workflow.
 - `BaseModel` subclasses only.
 
 ## Coding Rules (specific to this directory)
-- **Type annotations are mandatory here** — this is the single explicit exception to the "no type hints" rule ([`.Codex/rules/03-code-quality.md`](../../../.Codex/rules/03-code-quality.md:1) Section 5). Pydantic requires them.
+- **Type annotations are mandatory here** because Pydantic requires them.
 - Field defaults expressed via `Optional[...] = None` or `Field(...)` — keep it minimal.
-- Reuse the shared `Request` / `Response` across features rather than declaring a new pair per feature — one request schema ([`request.py`](request.py:1)) and one response schema ([`response.py`](response.py:1)) serve the whole service.
-- All `BaseModel`s live in [`schemas/`](.). Do **not** add `BaseModel` declarations inside repositories, services, or routes.
+- Reuse shared API and agent contracts rather than declaring one pair per feature.
+- All `BaseModel`s live in [`schemas/`](.). Do **not** add `BaseModel` declarations inside agents, tools, orchestration, repositories, services, or routes.
 
 ## Forbidden in this directory
 - No business logic — no methods beyond Pydantic validators when strictly necessary.

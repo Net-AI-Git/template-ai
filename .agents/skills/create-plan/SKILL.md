@@ -1,6 +1,6 @@
 ---
 name: create-plan
-description: Draft an Implementation Plan markdown file under `project/plans/<branch-name>.md` via focused Q&A. Captures goal, success criteria, architectural decisions, and final deliverable before any code is written. Use when the user asks for a "plan", "implementation plan", "תוכנית", "תוכנית פעולה", or otherwise requests structured pre-implementation planning for an upcoming feature or change.
+description: Draft a branch Implementation Plan under `project/plans` through focused questions. Captures goal, success criteria, architectural decisions, and final deliverable before code is written. Use for structured pre-implementation planning requests.
 ---
 
 # create-plan
@@ -28,7 +28,7 @@ If the user provides multiple answers at once, use them and skip only the ones a
 
 ### Step 1 — Get the branch name
 - Ask the user for the branch name verbatim.
-- Do NOT invoke the `Bash` tool for any reason during this step — [`.Codex/rules/05-approval-required.md`](../../rules/05-approval-required.md:1) forbids unapproved shell commands.
+- Do NOT invoke the `Bash` tool for any reason during this step — [`.Codex/rules/05-approval-required.md`](../../../.Codex/rules/05-approval-required.md:1) forbids unapproved shell commands.
 - Sanitize the name for a filename: keep it as the user typed it, replacing `/` with `-` only if the branch contains slashes (e.g. `feature/foo` → `feature-foo.md`). Confirm the resulting filename back to the user in one line.
 
 ### Step 2 — Check if the plan file already exists
@@ -90,13 +90,13 @@ Reply with: the file path written, the branch name, and the plan `Status` line v
 
 ## Hard Prohibitions
 
-- Do NOT run any shell command (`git`, `ls`, `dir`, `cat`, `type`, etc.) to detect the branch name or verify file existence — use the `Read` / `Glob` tools for existence, and ask the user for the branch. This is enforced by [`.Codex/rules/05-approval-required.md`](../../rules/05-approval-required.md:1).
+- Do NOT run any shell command (`git`, `ls`, `dir`, `cat`, `type`, etc.) to detect the branch name or verify file existence — use the `Read` / `Glob` tools for existence, and ask the user for the branch. This is enforced by [`.Codex/rules/05-approval-required.md`](../../../.Codex/rules/05-approval-required.md:1).
 - Do NOT create the file without an explicit branch name from the user.
 - Do NOT overwrite an existing plan without explicit `overwrite` confirmation.
 - Do NOT invent goal/criteria/decisions the user did not state.
 - Do NOT add sections beyond the template in Step 4.
 - Do NOT touch any file other than [`project/plans/<branch-name>.md`](../../../project/plans/).
-- Do NOT bake rule violations into the plan — if the user's plan requires violating a rule under [`.Codex/rules/`](../../rules/), surface the conflict in one sentence and stop.
+- Do NOT bake rule violations into the plan — if the user's plan requires violating a rule under [`.Codex/rules/`](../../../.Codex/rules/), surface the conflict in one sentence and stop.
 - Do NOT begin implementation of the plan — this skill only writes the plan document.
 
 ## When to Ask Instead of Acting
@@ -104,7 +104,7 @@ Reply with: the file path written, the branch name, and the plan `Status` line v
 - The branch name is missing or ambiguous.
 - A file with the same branch name already exists (append / overwrite / abort).
 - The user gives a goal or deliverable too vague to write down as one paragraph.
-- The plan conflicts with [`.Codex/rules/`](../../rules/) or an existing SDD under [`project/docs/`](../../../project/docs/).
+- The plan conflicts with [`.Codex/rules/`](../../../.Codex/rules/) or an existing SDD under [`project/docs/`](../../../project/docs/).
 - The user asks the skill to also implement the plan — clarify that this skill only drafts the plan.
 
 Ask one focused question, then stop.

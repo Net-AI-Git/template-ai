@@ -1,19 +1,19 @@
 ---
 name: update-skill
-description: Modify an existing skill under `.Codex/skills/<name>/SKILL.md` based on the user's exact request — minimal wording, no inference, no scope creep. Updates every existing mention of the subject inside the skill for consistency. Use when the user asks to change, tighten, relax, rephrase, extend, or remove behavior of an existing skill under `.Codex/skills/` (typical phrasing — "update the skill", "change the skill", "the skill should now ...").
+description: Modify an existing named skill under `.agents/skills` based on the user's exact request — minimal wording, no inference, no scope creep. Updates every existing mention of the subject inside the skill for consistency. Use when the user asks to change, tighten, relax, rephrase, extend, or remove skill behavior.
 ---
 
 # update-skill
 
 ## Purpose
 
-Apply a skill change requested by the user to a single existing `SKILL.md` under [`.Codex/skills/`](../../../.Codex/skills/), updating every mention of the subject inside that skill (description — including its "Use when ..." activation clause —, procedure, prohibitions, ask-instead clauses) so the skill stays internally consistent.
+Apply a skill change requested by the user to a single existing `SKILL.md` under [`.agents/skills/`](../), updating every mention of the subject inside that skill (description — including its "Use when ..." activation clause —, procedure, prohibitions, ask-instead clauses) so the skill stays internally consistent.
 
 If the targeted skill does not exist → STOP and tell the user to run `create-skill` instead. This skill does not create new skills.
 
 ## Required Input
 
-- The target skill name. If missing or ambiguous → list all skills under [`.Codex/skills/`](../../../.Codex/skills/) and ask, do not pick.
+- The target skill name. If missing or ambiguous → list all skills under [`.agents/skills/`](../) and ask, do not pick.
 - The change the user wants, in their own words. Example: "the sync-sdd skill must also reject changes to repository AGENTS.md without explicit approval".
 
 If the wording is too vague to compress without losing meaning → ask one focused question, then stop.
@@ -21,7 +21,7 @@ If the wording is too vague to compress without losing meaning → ask one focus
 ## Procedure
 
 ### Step 1 — Locate the target skill
-- Confirm exactly one [`.Codex/skills/<name>/SKILL.md`](../../../.Codex/skills/) matches.
+- Confirm exactly one [`.agents/skills/<name>/SKILL.md`](../) matches.
 - If no match → STOP and redirect to `create-skill`.
 - If multiple plausible matches → ask, do not pick.
 

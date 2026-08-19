@@ -1,6 +1,6 @@
 ---
 name: create-splunk-tech-dashboard
-description: Build a Splunk "tech" dashboard (Simple XML `<form>`) for one microservice or a multi-service pipeline from the `SplunkRepository.log_event` events it already emits — KPIs, per-service tables, error panels, and filter tokens. Enforces the universal structure, SPL idioms, performance pattern, and UX rules for every dashboard XML under `project/splunk_dashboard/`. Use when the user asks to create, build, generate, edit, review, or export a Splunk technical/prod dashboard XML for a service or pipeline (typical phrasing — "create a splunk tech dashboard", "build the prod dashboard xml", "review the dashboard").
+description: Build or review a Splunk technical dashboard in Simple XML for one microservice or a multi-service pipeline using its emitted log events. Enforces the project structure, SPL, performance, and UX rules for dashboards under `project/splunk_dashboard`.
 ---
 
 # create-splunk-tech-dashboard

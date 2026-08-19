@@ -1,6 +1,6 @@
 ---
 name: jira-review
-description: Verify the current branch's PDA task is fully done. Detects the branch (contains PDA-<number>), reads its plan under `project/plans/<branch-name>.md`, diffs the branch vs merge-base with `develop`, and confirms every Success Criterion is implemented in code, the diff stays within Scope, and no logic documented across `project/docs/` (spec/ + SDD/ + top-level) was broken. Read-only — reports to the terminal and the conversation, never writes a report file and never fixes. Use when the user asks to "jira review", "review the PDA", "check the task is done", "בדוק שהמשימה בוצעה", or otherwise wants the branch validated against its PDA task. For rule (`.Codex/rules/`) compliance use `code-review` instead — this skill does not re-run that loop.
+description: Verify that the current branch fully implements its PDA task and plan without scope drift or breaking documented logic. Read-only and never fixes. Use for Jira, PDA, or task-completion reviews; use `code-review` for rule compliance.
 ---
 
 # jira-review

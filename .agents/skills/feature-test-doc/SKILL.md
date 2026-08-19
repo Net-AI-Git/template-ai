@@ -1,6 +1,6 @@
 ---
 name: feature-test-doc
-description: Research a named FEATURE's code end-to-end and write (or update) a technical document (a Technical Test Design Specification, TDS), written for an engineering reader, explaining how we test that feature — the mechanism, how it is built and runs — one file per feature in a dedicated, purpose-named folder under `docs/`. Technical prose, no code. Use when the user asks to document, explain, or write up how a feature is tested (typical phrasing — "document the testing process for <feature>", "explain how we test <feature>", "write a test-process doc for <feature>", "update the testing doc for <feature>").
+description: Research a named feature end-to-end and write or update its Technical Test Design Specification for engineering readers. Use when the user asks to document or explain how a feature is tested. Technical prose only, with no code.
 ---
 
 # feature-test-doc

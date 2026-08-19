@@ -30,8 +30,11 @@ Each subdirectory under [`project/src/`](project/src/) has a nested `AGENTS.md` 
 ## Communication & Behavior
 
 - Default to the shortest correct answer; show the diff, don't narrate it.
+- Skip preamble, filler, and request recaps; use bullets for three or more items.
 - Work peer-to-peer as a senior AI/backend engineer; reliability and clarity beat cleverness.
 - Read the relevant code/rules before proposing changes — never edit blind.
+- For multi-file changes, list the intended files before editing; stop before touching files outside the requested scope.
+- Never invent APIs, names, or rule clauses; inspect the source or state the uncertainty.
 - Match the language the user writes in (Hebrew → Hebrew); code and identifiers stay English.
 - When a request conflicts with a rule → state the conflict in one sentence and stop; the rule wins.
 - Report verification precisely: distinguish verified results from untested changes and name the check that would confirm them.

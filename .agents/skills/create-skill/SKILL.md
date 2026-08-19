@@ -1,13 +1,13 @@
 ---
 name: create-skill
-description: Add a brand-new skill under `.Codex/skills/<name>/SKILL.md` based on the user's exact request — minimal wording, no inference, no scope creep. If a skill with overlapping purpose already exists, stop and redirect to `update-skill`. Use when the user asks to add, introduce, or define a new skill under `.Codex/skills/` (typical phrasing — "add a skill", "create a skill", "new skill for ...").
+description: Add a brand-new named skill under `.agents/skills` based on the user's exact request — minimal wording, no inference, no scope creep. If a skill with overlapping purpose already exists, stop and redirect to `update-skill`. Use when the user asks to add, introduce, or define a new skill.
 ---
 
 # create-skill
 
 ## Purpose
 
-Create a single new skill directory and `SKILL.md` under [`.Codex/skills/`](../../../.Codex/skills/) that does not already exist. Refuse overlapping additions — those belong to `update-skill`.
+Create a single new skill directory and `SKILL.md` under [`.agents/skills/`](../) that does not already exist. Refuse overlapping additions — those belong to `update-skill`.
 
 ## Required Input
 
@@ -19,16 +19,16 @@ If the purpose is too vague to compress without losing meaning → ask one focus
 ## Procedure
 
 ### Step 1 — Confirm the skill is new
-- List every existing skill directory under [`.Codex/skills/`](../../../.Codex/skills/).
+- List every existing skill directory under [`.agents/skills/`](../).
 - Read each existing `SKILL.md` `name` and `description` field.
 - If any existing skill's purpose overlaps with the requested one → STOP. Tell the user to run `update-skill` instead. Do not proceed.
 
 ### Step 2 — Confirm the skill name and path
-- Path: [`.Codex/skills/<name>/SKILL.md`](../../../.Codex/skills/) — kebab-case `<name>`, no extra files.
+- Path: [`.agents/skills/<name>/SKILL.md`](../) — kebab-case `<name>`, no extra files.
 - If the name collides with an existing directory → ask, do not pick.
 
 ### Step 3 — Write `SKILL.md`
-Use this exact structure, in this order, with the fewest words that convey the skill. Match the tone and bullet style of neighbouring skills (e.g. [`.Codex/skills/sync-sdd/SKILL.md`](../../../.Codex/skills/sync-sdd/SKILL.md:1)).
+Use this exact structure, in this order, with the fewest words that convey the skill. Match the tone and bullet style of neighbouring skills (e.g. [`sync-sdd/SKILL.md`](../sync-sdd/SKILL.md:1)).
 
 ```
 ---
@@ -69,7 +69,7 @@ These are hard platform constraints — a violation silently breaks skill discov
 - No time-sensitive wording ("new", "currently", "as of <version>") — it goes stale silently.
 
 ### Step 5 — Create in one pass
-- Create exactly one file: [`.Codex/skills/<name>/SKILL.md`](../../../.Codex/skills/).
+- Create exactly one file: [`.agents/skills/<name>/SKILL.md`](../).
 - Do NOT create supporting files (scripts, references, READMEs) unless the user explicitly asked for them.
 
 ### Step 6 — Report

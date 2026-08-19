@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: File-by-file review loop that validates EVERY file changed on the current git branch (branch diff vs. merge-base with its base branch) against EVERY rule under `.Codex/rules/`, read fresh each run — none skipped, none prioritized, new rule files auto-discovered. Interlocks with /goal (create-plan): reads `project/plans/<branch-name>.md` to confirm in-scope files, verify the branch satisfies the Success Criteria, and flag scope drift. Read-only — reports violations, never fixes. Use after a coding session, before committing, or whenever the user asks to review branch changes against the ruleset or requests a pre-commit rule check (typical phrasing — "review my changes", "code review", "check the branch against the rules", "review the branch").
+description: Review every file changed on the current branch against every rule under `.Codex/rules` and the branch implementation plan. Read-only and never fixes. Use after coding, before committing, or for branch and pre-commit rule reviews.
 ---
 
 # code-review

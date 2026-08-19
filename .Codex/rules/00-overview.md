@@ -8,7 +8,6 @@
 2. [`02-code-layout.md`](02-code-layout.md) — Phase 1: file structure, naming conventions, layer placement, orchestrator + service entry-point contracts. Apply when **writing new code, creating files, or implementing a feature**.
 3. [`03-code-quality.md`](03-code-quality.md) — Phase 2: function size, formatting, variable hygiene, control flow, minimal code, data safety. Apply **after code is written**.
 4. [`04-error-and-logging.md`](04-error-and-logging.md) — Phase 3: single try/except pattern, Splunk logging, no silent failures. Apply **after code works (hardening)**.
-5. [`05-approval-required.md`](05-approval-required.md) — Phase 4: actions requiring explicit user approval before execution (SDD edits, `splunk_repository.py`, Docker files, dependency manifests, shell commands).
 
 ## Directory-Scoped Standards (nested AGENTS.md)
 

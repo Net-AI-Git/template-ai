@@ -10,12 +10,12 @@ Confirm the PDA task the branch was opened for is actually complete and safe. Re
 
 ## Required Input
 - None up front. Scope is discovered from the branch and its plan.
-- **Current branch** — resolved in Step 1; it contains `PDA-<number>`. Every `git` command is approval-gated per [`.Codex/rules/05-approval-required.md`](../../../.Codex/rules/05-approval-required.md:1) — state the command, wait for approval.
+- **Current branch** — resolved in Step 1; it contains `PDA-<number>`.
 - **Plan** — [`project/plans/<branch-name>.md`](../../../project/plans/), written by [`create-plan`](../create-plan/SKILL.md:1). If missing → Step 2 stops the skill.
 
 ## Procedure
 
-### Step 1 — Resolve the branch and diff (approval-gated)
+### Step 1 — Resolve the branch and diff
 - Get the current branch: `git rev-parse --abbrev-ref HEAD`. Confirm it contains `PDA-<number>`; if it does not → ask the user which branch to review, then continue.
 - Find divergence from `develop`: `git merge-base HEAD develop`. If `develop` does not resolve → ask the user for the base branch, then continue.
 - List every changed file since divergence: `git diff --name-status <merge-base>...HEAD`. For renames use the post-rename path; for deletes record as deleted.
@@ -23,7 +23,7 @@ Confirm the PDA task the branch was opened for is actually complete and safe. Re
 - If the diff is empty → report "Nothing changed on this branch" and stop.
 
 ### Step 2 — Locate and read the plan
-- Resolve [`project/plans/<branch-name>.md`](../../../project/plans/), sanitizing the branch name the same way `create-plan` does — replace `/` with `-` (e.g. `feature/PDA-1234` → `feature-PDA-1234.md`). Read it directly (existence check is not approval-gated).
+- Resolve [`project/plans/<branch-name>.md`](../../../project/plans/), sanitizing the branch name the same way `create-plan` does — replace `/` with `-` (e.g. `feature/PDA-1234` → `feature-PDA-1234.md`). Read it directly.
 - If no matching plan file exists → STOP and report: no plan found for this branch, nothing to review against. Do not guess the task from the diff.
 - Extract verbatim: **Success Criteria** (each bullet), **Scope → In**, **Scope → Out**. Do NOT invent criteria the plan does not state.
 
@@ -65,11 +65,10 @@ Verdict: DONE | NOT DONE (<one-line reason>)
 ## Hard Prohibitions
 - Do NOT write any file — no report `.md`, no edits to code, plan, docs, or rules. Output goes to the terminal and the conversation only.
 - Do NOT fix, refactor, or "improve" code — read-only verdict only.
-- Do NOT re-run the `.Codex/rules/` 00–05 compliance loop — that is [`code-review`](../code-review/SKILL.md:1); point the user there for rule checks.
+- Do NOT re-run the `.Codex/rules/` compliance loop — that is [`code-review`](../code-review/SKILL.md:1); point the user there for rule checks.
 - Do NOT scope the review to `git status` / the working tree — scope is the branch diff vs merge-base with `develop`.
 - Do NOT invent Success Criteria or Scope the plan does not state; do NOT mark a criterion `MET` without a file citation.
 - Do NOT guess the task from the diff when the plan file is missing — stop and report.
-- Do NOT run any `git` command without explicit user approval per [`.Codex/rules/05-approval-required.md`](../../../.Codex/rules/05-approval-required.md:1).
 - Do NOT inflate the report with commentary — criteria verdicts, drift list, doc findings, and the final verdict only.
 
 ## When to Ask Instead of Acting

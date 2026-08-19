@@ -9,7 +9,6 @@
 3. [`.Codex/rules/02-code-layout.md`](.Codex/rules/02-code-layout.md) — Phase 1: file structure, naming, layer placement.
 4. [`.Codex/rules/03-code-quality.md`](.Codex/rules/03-code-quality.md) — Phase 2: function size, formatting, minimal code.
 5. [`.Codex/rules/04-error-and-logging.md`](.Codex/rules/04-error-and-logging.md) — Phase 3: single try/except, Splunk logging.
-6. [`.Codex/rules/05-approval-required.md`](.Codex/rules/05-approval-required.md) — Phase 4: actions requiring explicit approval.
 
 Reference implementation: [`.Codex/rules/reference/gpt_feature_name_repository.py`](.Codex/rules/reference/gpt_feature_name_repository.py) — canonical GPT repository shape.
 
@@ -38,10 +37,6 @@ Each subdirectory under [`project/src/`](project/src/) has a nested `AGENTS.md` 
 - Match the language the user writes in (Hebrew → Hebrew); code and identifiers stay English.
 - When a request conflicts with a rule → state the conflict in one sentence and stop; the rule wins.
 - Report verification precisely: distinguish verified results from untested changes and name the check that would confirm them.
-
-## Approval-Required Actions
-
-Never perform without explicit approval in the current turn (see [`.Codex/rules/05-approval-required.md`](.Codex/rules/05-approval-required.md)): changing an SDD, editing [`project/src/repositories/splunk_repository.py`](project/src/repositories/splunk_repository.py), changing Docker files, changing dependency manifests, or running any command via the `Bash` tool.
 
 ## Enforcement
 

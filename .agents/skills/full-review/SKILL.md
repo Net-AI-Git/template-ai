@@ -6,11 +6,11 @@ description: Orchestrate a full branch review by running four skills in sequence
 # full-review
 
 ## Purpose
-Run the project's four review skills back-to-back on the current branch as one gated pipeline: [`jira-review`](../jira-review/SKILL.md:1) → [`code-review`](../code-review/SKILL.md:1) → [`sync-sdd`](../sync-sdd/SKILL.md:1) → [`feature-test-doc`](../feature-test-doc/SKILL.md:1). Resolve the branch and its plan once and pass that context down. The read-only steps report; full-review applies code-review's reported fixes itself and loops until clean. Every gate (task not done, approval-required fix, SDD decision, ambiguous feature) stops for one focused question. This skill only orchestrates — it never bypasses a sub-skill's approval gating.
+Run the project's four review skills back-to-back on the current branch as one gated pipeline: [`jira-review`](../jira-review/SKILL.md:1) → [`code-review`](../code-review/SKILL.md:1) → [`sync-sdd`](../sync-sdd/SKILL.md:1) → [`feature-test-doc`](../feature-test-doc/SKILL.md:1). Resolve the branch and its plan once and pass that context down. The read-only steps report; full-review applies code-review's reported fixes itself and loops until clean. Every gate (task not done, SDD decision, ambiguous feature) stops for one focused question. This skill only orchestrates.
 
 ## Required Input
 - None up front. Context is resolved in Step 0.
-- **Current branch** — resolved in Step 0; it contains `PDA-<number>`. Every `git` command is approval-gated per [`.Codex/rules/05-approval-required.md`](../../../.Codex/rules/05-approval-required.md:1) — state the command, wait for approval.
+- **Current branch** — resolved in Step 0; it contains `PDA-<number>`.
 - **Plan** — [`project/plans/<branch-name>.md`](../../../project/plans/), written by [`create-plan`](../create-plan/SKILL.md:1). If missing → Step 0 stops.
 
 ## Procedure
@@ -25,10 +25,9 @@ Run the project's four review skills back-to-back on the current branch as one g
 - Run [`jira-review`](../jira-review/SKILL.md:1) against the resolved branch and plan.
 - If its verdict is `NOT DONE` → STOP, report exactly what is missing, and wait. Continue only when the verdict is `DONE` or the user explicitly approves continuing.
 
-### Step 2 — code-review + fix loop (gate: approval-required fixes)
+### Step 2 — code-review + fix loop
 - Run [`code-review`](../code-review/SKILL.md:1) (read-only) to get the violation list. Do NOT alter its read-only behavior — full-review is the only actor that edits.
 - Apply fixes directly to the reported violations in `services/`/`repositories/` code.
-- Before any fix that touches an approval-required file — [`splunk_repository.py`](../../../project/src/repositories/splunk_repository.py:1), Docker files, or a dependency manifest per [`.Codex/rules/05-approval-required.md`](../../../.Codex/rules/05-approval-required.md:1) — STOP and ask for explicit approval for that specific fix; wait.
 - Re-run `code-review` and loop fix → re-review until it reports clean, or until a max of **5 rounds**. If still not clean at the cap → STOP and report the remaining violations.
 
 ### Step 3 — sync-sdd (gate: SDD decision)
@@ -53,7 +52,6 @@ Emit one report — no file:
 ## Hard Prohibitions
 - Do NOT write any report file — the aggregated report goes to the terminal and the conversation only. (Sub-skills that legitimately write files, e.g. `feature-test-doc`'s TDS and `sync-sdd`'s code edits, still do so.)
 - Do NOT weaken, bypass, or re-implement any sub-skill's behavior — invoke each as-is; full-review is the only actor that edits code in Step 2.
-- Do NOT run any `git` command without explicit user approval per [`.Codex/rules/05-approval-required.md`](../../../.Codex/rules/05-approval-required.md:1); do NOT bypass any approval-required action inside a sub-skill.
 - Do NOT skip a gate — each stop waits for the user; silence is not approval.
 - Do NOT continue past `NOT DONE` in Step 1 without explicit user approval.
 - Do NOT loop Step 2 past the max-rounds cap — stop and report instead.
@@ -64,7 +62,6 @@ Emit one report — no file:
 - The current branch does not contain `PDA-<number>` → ask which branch to review.
 - No plan file exists for the branch (Step 0) → stop and report; do not fabricate the task.
 - `jira-review` returns `NOT DONE` → report what is missing and ask whether to continue.
-- A code-review fix would touch an approval-required file → ask for approval for that fix.
 - Step 2 hits the max-rounds cap still dirty → report the remaining violations and ask how to proceed.
 - `sync-sdd` raises an SDD-missing/ambiguous/conflict question → surface it and ask.
 - The branch name does not resolve to exactly one feature (Step 4) → ask for the feature name.

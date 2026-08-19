@@ -13,7 +13,7 @@ Partial coverage is a failure, not a shortcut: no file is skipped, no rule is sk
 
 ## Required Input
 
-None up front. The skill discovers scope from the branch diff (Step 1) and the `/goal` plan (Step 2). The user only approves the shell commands.
+None up front. The skill discovers scope from the branch diff (Step 1) and the `/goal` plan (Step 2).
 
 - **Base branch** — the branch this one diverged from. Auto-detect in Step 1; if it cannot be resolved → ask the user, then continue. Do NOT guess.
 - **`/goal` plan** — [`project/plans/<branch-name>.md`](../../../project/plans/), written by `create-plan`. Located in Step 2. If missing → follow Step 2's branch.
@@ -21,9 +21,9 @@ None up front. The skill discovers scope from the branch diff (Step 1) and the `
 
 ## Procedure
 
-Run the steps in order; each is a gate — complete Step N fully before Step N+1. Steps 4–5 are the loop: process ONE file per iteration, update the ledger, verify against every rule, and only then advance. Do not batch files. Do not exit the loop until the ledger's `remaining` list is empty. Every shell command requires user approval per [`.Codex/rules/05-approval-required.md`](../../../.Codex/rules/05-approval-required.md) §1 — state the command before running it; silence is not approval.
+Run the steps in order; each is a gate — complete Step N fully before Step N+1. Steps 4–5 are the loop: process ONE file per iteration, update the ledger, verify against every rule, and only then advance. Do not batch files. Do not exit the loop until the ledger's `remaining` list is empty.
 
-### Step 1 — Discover the branch diff (approval-gated)
+### Step 1 — Discover the branch diff
 - Determine the current branch: `git rev-parse --abbrev-ref HEAD` (e.g. `FEATURE/8582`).
 - Determine the base branch. If the user named one, use it; else auto-detect — first that resolves: `origin/HEAD`, `main`, `master`, `develop`. If none resolve → ask the user for the base branch, then continue.
 - Find the divergence point: `git merge-base HEAD <base-branch>`.
@@ -35,18 +35,18 @@ Run the steps in order; each is a gate — complete Step N fully before Step N+1
 
 ### Step 2 — Read the `/goal` plan (interlock)
 - Resolve the plan path: [`project/plans/<branch-name>.md`](../../../project/plans/), sanitizing the branch name the same way `create-plan` does — replace `/` with `-` (e.g. `FEATURE/8582` → `FEATURE-8582.md`).
-- Read the plan file directly (no shell command; existence check is not approval-gated).
+- Read the plan file directly.
 - If it exists → extract verbatim: **Goal**, **Success Criteria** (each bullet), **Scope → In**, **Scope → Out**, **Final Deliverable**. These drive Step 4's scope-drift check and Step 5's verdict. Do NOT invent criteria the plan does not state.
 - If it is missing → ask the user once: **run `/goal` (create-plan) now, or continue rules-only?** Do NOT default. Wait for the choice.
   - `run /goal` → invoke the [`create-plan`](../create-plan/SKILL.md) skill; resume this skill at Step 2 after the plan exists.
   - `rules-only` → set the run to rules-only (Success-Criteria verdict = `NO PLAN`); skip the plan-scope and Success-Criteria checks (Step 4 interlock, Step 5); still run the full per-rule loop against every file.
 
 ### Step 3 — Load the FULL ruleset, fresh, this run
-- Enumerate [`.Codex/rules/`](../../../.Codex/rules/) and read **every** `.md` file in numerical order: `00-` → `01-` → `02-` → `03-` → `04-` → `05-` → and any higher-numbered or newly-added file.
+- Enumerate [`.Codex/rules/`](../../../.Codex/rules/) and read **every** `.md` file in numerical order.
 - Auto-discover: if a rule file exists that this skill has never seen, load it anyway. Do NOT assume there are exactly six rule files — enumerate the directory every run.
 - Read them FRESH this run. Do NOT hardcode, cache, or summarize rules from memory.
 - Do NOT skip any rule. Do NOT prioritize one rule over another. Every rule, and every section within it, applies to every file in scope.
-- For files under `project/src/repositories/`, also load the binding [`project/src/repositories/AGENTS.md`](../../../project/src/repositories/AGENTS.md) and, for `gpt_<feature>_repository.py` files, the canonical [`reference/gpt_feature_name_repository.py`](../../../.Codex/rules/reference/gpt_feature_name_repository.py) — a repository file that passes 00–05 can still violate its directory standard.
+- For files under `project/src/repositories/`, also load the binding [`project/src/repositories/AGENTS.md`](../../../project/src/repositories/AGENTS.md) and, for `gpt_<feature>_repository.py` files, the canonical [`reference/gpt_feature_name_repository.py`](../../../.Codex/rules/reference/gpt_feature_name_repository.py) — a repository file that passes the ruleset can still violate its directory standard.
 - Output the loaded set: list each rule file loaded and confirm the count against the directory listing. If they disagree → stop and re-enumerate; a missed rule file is a failure.
 
 ### Step 4 — The loop: one file per iteration, verify before advancing
@@ -54,7 +54,7 @@ Initialize the ledger and print it before the first file:
 
 ```
 === code-review ledger — branch <branch>, base <base>, 0/<N> files reviewed ===
-Rules loaded: 00, 01, 02, 03, 04, 05 (fresh this run)
+Rules loaded: <loaded rule files> (fresh this run)
 Plan: <project/plans/<branch>.md | NO PLAN>
 Queue (alphabetical): 1. <path>  2. <path>  ... N. <path>
 Done: (none)
@@ -63,7 +63,7 @@ Remaining: <all N paths>
 
 `N` = files in scope. The queue is sorted alphabetically by path and is fixed — files are neither added nor dropped once the loop begins.
 
-For a large `N`, the per-file rule-check (substep 3) MAY be fanned out with the `Agent` tool: dispatch one read-only subagent per file, each given the FULL loaded ruleset (00–05 + any auto-discovered file, plus `AGENTS.md`/reference where applicable) and instructed to return the same structured violation list `(file_path, line_number, rule_file, rule_section, summary)`. This is an efficiency mechanism only — it changes nothing about coverage: every file is still checked against every rule, none skipped, none prioritized. The main loop still owns the ledger, consumes results in queue order, and applies the verify-before-advance gate (substep 5) to every file before marking it done. If any subagent's coverage is incomplete, re-check that file before advancing. Take the file at the front of `remaining` and do ALL of the following before touching the next file:
+For a large `N`, the per-file rule-check (substep 3) MAY be fanned out with the `Agent` tool: dispatch one read-only subagent per file, each given the FULL loaded ruleset plus `AGENTS.md`/reference where applicable and instructed to return the same structured violation list `(file_path, line_number, rule_file, rule_section, summary)`. This is an efficiency mechanism only — it changes nothing about coverage: every file is still checked against every rule, none skipped, none prioritized. The main loop still owns the ledger, consumes results in queue order, and applies the verify-before-advance gate (substep 5) to every file before marking it done. If any subagent's coverage is incomplete, re-check that file before advancing. Take the file at the front of `remaining` and do ALL of the following before touching the next file:
 
 1. **Announce**: `--- Reviewing file <index>/<N>: <path> ---`.
 2. **Read** the full file content.
@@ -73,11 +73,10 @@ For a large `N`, the per-file rule-check (substep 3) MAY be fanned out with the 
    - `02-code-layout.md` — flat file/dir structure; naming (no leading underscore, `UPPER_SNAKE_CASE` constants); layer placement (SQL in `oracle_repository`, CRM in `crm_repository`, prompts inline in GPT repos, schemas in `schemas/`, constants in `conts.py`); orchestrator contract; `run_<feature>` entry-point contract (last function, no inline logic, ≤2 levels deep).
    - `03-code-quality.md` — function ≤25 lines; single-line signatures/statements; variable hygiene (descriptive names, no single-letter, no `current_step`); control flow (no single-line loops/comprehensions-as-statements, assume valid inputs); minimal code (no docstrings/comments/type-hints except Pydantic, no trivial wrappers); data safety (no DELETE+INSERT, use MERGE/UPSERT).
    - `04-error-and-logging.md` — single try/except per function (STARTING before, ERROR in except with `repr(err)`, FINISHED after); helpers have NO try/except; no silent failures; service entry returns safe defaults, never re-raises; only STARTING/FINISHED/ERROR statuses; INFO/ERROR level policy; single-line `SplunkRepository.log_event`, no `process=`, no manual `time.time()`.
-   - `05-approval-required.md` — flag any code that performs an approval-required action without the guard.
    - Do NOT stop at the first hit; a file may have zero, one, or many violations. Do NOT skip a rule because it "seems unrelated". Record each violation as `(file_path, line_number, rule_file, rule_section, one-line summary)`.
    - If an approved waiver document under [`project/docs/spec/`](../../../project/docs/spec/) explicitly waives a named standard for this file, do NOT record that standard as a violation for the scoped file(s).
 4. **Scope-drift check** (skip if `NO PLAN`): is this file inside the plan's **Scope → In**? If it appears under **Scope → Out**, or is not covered by the plan at all → record a `SCOPE-DRIFT` note (file path + which plan boundary it crosses). This is reported, not a rule violation.
-5. **Verify-before-advance gate**: confirm you checked this file against `00, 01, 02, 03, 04, 05` (and any auto-discovered rule file) — all of them, plus `AGENTS.md`/reference where applicable. If any loaded rule was not applied to this file → do NOT advance; re-run substep 3 for the missed rule(s).
+5. **Verify-before-advance gate**: confirm you checked this file against every loaded rule plus `AGENTS.md`/reference where applicable. If any loaded rule was not applied to this file → do NOT advance; re-run substep 3 for the missed rule(s).
 6. **Update the ledger** and print it:
 
 ```
@@ -136,7 +135,6 @@ Scope drift:
 - Do NOT skip a rule because it "seems unrelated", and do NOT prioritize one rule over another — every rule is checked against every file.
 - Do NOT hardcode, cache, or assume the ruleset — enumerate [`.Codex/rules/`](../../../.Codex/rules/) and read every file fresh every run.
 - Do NOT report coverage you did not perform — no clearing the Step 4 gate unless every loaded rule was applied.
-- Do NOT run any `git` command (branch, merge-base, diff) without explicit user approval, gated by [`.Codex/rules/05-approval-required.md`](../../../.Codex/rules/05-approval-required.md) §1.
 - Do NOT modify any file, including files under review, the plan, or any rule; do NOT invoke `create-plan` without the user choosing that branch in Step 2.
 - Do NOT invent Success Criteria or Scope the plan does not state; do NOT mark a criterion `MET` without a file citation.
 - Do NOT inflate the report with "looks good!" commentary. Pure violation list, plan verdict, and PASS/clean lines only.

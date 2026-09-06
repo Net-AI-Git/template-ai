@@ -8,7 +8,7 @@ OUTPUT_DIR = Path(__file__).parent
 
 HEADERS = [
     "Alert Name",
-    "PPL Query",
+    "SQL Query",
     "Description",
     "Affected Services",
     "Severity Level",
@@ -28,16 +28,14 @@ CONTACT_INFO = (
 ALERT_FREQUENCY = "Every 10 minutes"
 SEVERITY = "Critical"
 
-PPL_TEMPLATE = (
-    "source=<OPENSEARCH_LOG_INDEX_PATTERN>\n"
-    "| where `resource.attributes.service.name` = '{service_name}'\n"
-    "| where time >= date_sub(now(), INTERVAL 15 MINUTE)\n"
-    "| where severityText = 'ERROR'\n"
-    "| spath input=body path=process output=process\n"
-    "| where process LIKE 'is_healthy%'\n"
-    "| stats count() as count by process\n"
-    "| where count > 0\n"
-    "| sort - count"
+SQL_TEMPLATE = (
+    "SELECT process, COUNT(*) AS count\n"
+    "FROM logs\n"
+    "WHERE level = 'ERROR'\n"
+    "  AND process LIKE 'is_healthy%'\n"
+    "GROUP BY process\n"
+    "HAVING COUNT(*) > 0\n"
+    "ORDER BY count DESC"
 )
 
 ROWS = [
@@ -87,7 +85,7 @@ def build_workbook(row_data):
         cell.alignment = Alignment(wrap_text=True, vertical="center", horizontal="center")
     for column_index, width in enumerate(COLUMN_WIDTHS, start=1):
         worksheet.column_dimensions[get_column_letter(column_index)].width = width
-    values = [row_data["alert_name"], PPL_TEMPLATE.format(service_name=row_data["service_name"]), row_data["description"], row_data["affected_services"], SEVERITY, build_action_for_noc(row_data["url"], row_data["openshift_app"]), CONTACT_INFO, ALERT_FREQUENCY]
+    values = [row_data["alert_name"], SQL_TEMPLATE, row_data["description"], row_data["affected_services"], SEVERITY, build_action_for_noc(row_data["url"], row_data["openshift_app"]), CONTACT_INFO, ALERT_FREQUENCY]
     for column_index, value in enumerate(values, start=1):
         cell = worksheet.cell(row=2, column=column_index, value=value)
         cell.alignment = body_alignment

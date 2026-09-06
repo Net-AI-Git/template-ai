@@ -5,7 +5,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from src.config import api_settings
+from src.repositories.logging_repository import configure_local_telemetry
 from src.routes import api, docs
+
+configure_local_telemetry()
 
 app = FastAPI(**api_settings.model_dump(exclude={"prefix": True}))
 

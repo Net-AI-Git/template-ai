@@ -60,6 +60,13 @@ __azurite_db*__.json
 poetry.lock
 Pipfile.lock
 
-# opensearch_audit — local pulled logs, keep the folder only
-opensearch_audit/audit_log/*
-!opensearch_audit/audit_log/.gitkeep
+# local logging audit — generated events and exports, keep the folder only
+observability/logging_audit/audit_log/*
+!observability/logging_audit/audit_log/.gitkeep
+
+# local telemetry spans
+observability/telemetry/*
+!observability/telemetry/.gitkeep
+
+# generated Plotly dashboard
+observability/logging_dashboard/dashboard.html

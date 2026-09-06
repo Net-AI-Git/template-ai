@@ -8,8 +8,8 @@ This folder contains everything needed to submit a "הקמת ניטור אפלי
 |---|---|
 | [`README.md`](README.md) | This file — entry point and instructions |
 | [`megi_form_values.md`](megi_form_values.md) | Copy-paste values for each field in the Megi form |
-| [`alerts_specification.md`](alerts_specification.md) | Full specification of the <N> OpenSearch alerts (human-readable) |
-| [`opensearch_queries.md`](opensearch_queries.md) | OpenSearch PPL queries (extracted, copy-paste ready) |
+| [`alerts_specification.md`](alerts_specification.md) | Full specification of the <N> log alerts (human-readable) |
+| [`log_queries.md`](log_queries.md) | SQL queries against the local logs view (extracted, copy-paste ready) |
 | [`<microservice_slug>_alerts.xlsx`](<microservice_slug>_alerts.xlsx) | Excel attachment for the **<microservice_slug>** Megi request |
 | [`generate_excel.py`](generate_excel.py) | Script that regenerates the xlsx files if specifications change |
 
@@ -29,7 +29,7 @@ Each microservice exposes **two** monitor endpoints:
 |---|---|---|
 | 1 | `<microservice_slug>` | `<REDIS_QUEUE_CONST_NAME>` |
 
-The Redis check returns `service_name` + `queue_depth` (current number of pending items in the queue) — **only**. It is not a health probe (Redis connectivity surfaces in `applicative-health-check`'s `Redis` entry); on failure `RedisRepository.get_queue_statuses` emits an OpenSearch `ERROR` event and returns `[]`.
+The Redis check returns `service_name` + `queue_depth` (current number of pending items in the queue) — **only**. It is not a health probe (Redis connectivity surfaces in `applicative-health-check`'s `Redis` entry); on failure `RedisRepository.get_queue_statuses` emits an `ERROR` event and returns `[]`.
 
 > ⚠️ The URLs are inferred from the OpenShift route name pattern. **Verify the exact OpenShift route names before submitting.**
 
@@ -59,5 +59,5 @@ Each alert fires when the corresponding microservice's `/api/monitor/applicative
 - Redis probe (`RedisRepository.is_healthy`) executes `RedisRepository.r.llen("queue:<name>")` purely as a connectivity probe (return value discarded). Returns `(is_healthy, error_message)` — same shape as every other probe.
 - `/applicative-health-check` delegates to `HealthCheckService.run_health_check`, which fans out probes via `ThreadPoolExecutor` and assembles `list[ServiceStatus]` — every per-dependency probe is called inline (no `test_*` wrapper functions).
 - `/redis-queues-check` delegates directly to `RedisRepository.get_queue_statuses`, which calls `RedisRepository.r.llen("queue:<name>")` per queue to populate `queue_depth` — Redis-queue depth is a Redis concern, not a health-check concern, so `HealthCheckService` is not involved.
-- Every probe writes structured logs to OpenSearch from inside its repo/service (`status=STARTING|FINISHED|ERROR`, `process=<auto-detected function name>`, `content.error` on failure). Probes never `raise` — they absorb the exception, log it, and return `(False, ...)`.
-- The <N> alerts are OpenSearch PPL alerts running every 10 min, querying these logs for any ERROR event with `process` matching `is_healthy*`.
+- Every probe writes structured logs to the local JSONL file from inside its repo/service (`status=STARTING|FINISHED|ERROR`, `process=<auto-detected function name>`, `content.error` on failure). Probes never `raise` — they absorb the exception, log it, and return `(False, ...)`.
+- The <N> alerts are local SQL alerts running every 10 min, querying these logs for any ERROR event with `process` matching `is_healthy*`.

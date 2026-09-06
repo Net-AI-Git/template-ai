@@ -27,8 +27,8 @@ For every task type below, read the listed files **in order** before writing cod
 - **New repository (or new repo method)** → [`.cursor/rules/02-code-layout.mdc`](02-code-layout.mdc) Section 1 → [`.cursor/rules/src-repositories.mdc`](src-repositories.mdc:1) → [`.cursor/rules/04-error-and-logging.mdc`](04-error-and-logging.mdc).
 - **New service** → [`.cursor/rules/02-code-layout.mdc`](02-code-layout.mdc) Sections 4, 5 → [`.cursor/rules/src-services.mdc`](src-services.mdc:1) → [`.cursor/rules/04-error-and-logging.mdc`](04-error-and-logging.mdc).
 - **DB connection / new Oracle method** → [`.cursor/rules/src-repositories.mdc`](src-repositories.mdc:1) → [`.cursor/rules/02-code-layout.mdc`](02-code-layout.mdc) Section 3 (SQL placement).
-- **OpenTelemetry log** → [`.cursor/rules/04-error-and-logging.mdc`](04-error-and-logging.mdc) → [`opensearch_repository.py`](../../src/repositories/opensearch_repository.py:1).
-- **Monitor (OpenSearch PPL query)** → [`opensearch_repository.py`](../../src/repositories/opensearch_repository.py:1) (`get_data_from_opensearch`, `publish_metrics`) → [`.cursor/rules/04-error-and-logging.mdc`](04-error-and-logging.mdc).
+- **Local JSONL log** → [`.cursor/rules/04-error-and-logging.mdc`](04-error-and-logging.mdc) → [`logging_repository.py`](../../src/repositories/logging_repository.py:1).
+- **Local log audit (SQL)** → [`logging_audit_client.py`](../../observability/logging_audit/logging_audit_client.py:1) → [`.cursor/rules/04-error-and-logging.mdc`](04-error-and-logging.mdc).
 - **Redis usage** → [`redis_repository.py`](../../src/repositories/redis_repository.py:1) → [`.cursor/rules/02-code-layout.mdc`](02-code-layout.mdc) Section 3 (constants placement).
 - **GPT / LLM repository** → [`.cursor/rules/src-repositories.mdc`](src-repositories.mdc:1) → [`reference/gpt_feature_name_repository.py`](reference/gpt_feature_name_repository.py:1).
 - **CRM call** → [`.cursor/rules/src-repositories.mdc`](src-repositories.mdc:1).

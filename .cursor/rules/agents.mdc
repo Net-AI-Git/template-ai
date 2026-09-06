@@ -8,7 +8,7 @@
 2. [`.cursor/rules/01-teach-lesson.mdc`](01-teach-lesson.mdc) — Phase 0: what to read before each task type.
 3. [`.cursor/rules/02-code-layout.mdc`](02-code-layout.mdc) — Phase 1: file structure, naming, layer placement.
 4. [`.cursor/rules/03-code-quality.mdc`](03-code-quality.mdc) — Phase 2: function size, formatting, minimal code.
-5. [`.cursor/rules/04-error-and-logging.mdc`](04-error-and-logging.mdc) — Phase 3: single try/except, OpenTelemetry logging.
+5. [`.cursor/rules/04-error-and-logging.mdc`](04-error-and-logging.mdc) — Phase 3: single try/except, local JSONL logging.
 
 Reference implementation: [`.cursor/rules/reference/gpt_feature_name_repository.py`](reference/gpt_feature_name_repository.py) — canonical GPT repository shape.
 
@@ -20,7 +20,7 @@ Skill definitions live in [`.cursor/skills`](../skills). Each reads its rules fr
 - `create-command` / `update-command` — redirect legacy command requests to repository skills.
 - `code-review` — validate changed files against every rule (read-only).
 - `sync-sdd` — reconcile code changes with a chosen SDD.
-- `create-opensearch-tech-dashboard` — build an OpenSearch technical dashboard from a service's emitted `OpenSearchRepository.log_event` events.
+- `create-logging-tech-dashboard` — build a standalone Plotly dashboard from a service's emitted `LoggingRepository.log_event` events.
 
 ## Directory-Scoped Standards
 

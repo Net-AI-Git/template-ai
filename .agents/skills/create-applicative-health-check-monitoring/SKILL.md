@@ -11,7 +11,7 @@ Argument: the microservice directory to add monitoring to (e.g. `<microservice-n
 
 If the workspace already contains one or more microservices that implement this monitoring stack, they are the **canonical reference** — every new microservice MUST replicate their `routes/monitor.py`, `services/healthcheck_service.py`, `schemas/monitor.py`, and `repositories/*.is_healthy*` shape line-for-line. Read any existing implementation before writing anything; if none exists in the workspace yet, build the shapes exactly as specified in the sections below.
 
-Every `OpenSearchRepository.log_event(...)` call site (STARTING / FINISHED / ERROR, content payload, level) MUST appear at the **exact same position** in the new code as it does in the reference files. The `process` field is auto-detected from the calling function name — DO NOT pass `process=` manually.
+Every `LoggingRepository.log_event(...)` call site (STARTING / FINISHED / ERROR, content payload, level) MUST appear at the **exact same position** in the new code as it does in the reference files. The `process` field is auto-detected from the calling function name — DO NOT pass `process=` manually.
 
 ## Goal
 
@@ -20,9 +20,9 @@ Add an applicative health-check API + a Redis-queue depth API + a Megi submissio
 - runs every per-component check in parallel inside `HealthCheckService.run_health_check`,
 - runs the Redis-queue depth lookups inside `RedisRepository.get_queue_statuses` (Redis logic stays in the Redis repository — it is **not** a health check),
 - returns the existing `ServiceStatus` / `RedisQueueStatus` Pydantic shape,
-- surfaces every failure both in OpenSearch **and** inside `/applicative-health-check` (`description=[repr(err)]`),
+- surfaces every failure both in the local JSONL log **and** inside `/applicative-health-check` (`description=[repr(err)]`),
 - never crashes the process — every probe + entry-point owns its own `try/except`,
-- produces a ready-to-submit Megi package under `<microservice>/monitoring/` (README.md, megi_form_values.md, alerts_specification.md, opensearch_queries.md, generate_excel.py + xlsx).
+- produces a ready-to-submit Megi package under `<microservice>/monitoring/` (README.md, megi_form_values.md, alerts_specification.md, log_queries.md, generate_excel.py + xlsx).
 
 ## Allowed Probe Categories (closed list — DO NOT add new ones)
 
@@ -78,7 +78,7 @@ Canonical shape — copy and adapt only the body inside `try`:
 ```python
 @staticmethod
 def is_healthy(flow_id):
-    OpenSearchRepository.log_event(status="STARTING", content={...}, flow_id=flow_id, level="INFO")
+    LoggingRepository.log_event(status="STARTING", content={...}, flow_id=flow_id, level="INFO")
     is_healthy = False
     error_message = ""
     try:
@@ -86,8 +86,8 @@ def is_healthy(flow_id):
         is_healthy = <derived bool>
     except Exception as err:
         error_message = repr(err)
-        OpenSearchRepository.log_event(status="ERROR", content={"error": error_message, ...}, flow_id=flow_id, level="ERROR")
-    OpenSearchRepository.log_event(status="FINISHED", content={..., "is_healthy": is_healthy}, flow_id=flow_id, level="INFO")
+        LoggingRepository.log_event(status="ERROR", content={"error": error_message, ...}, flow_id=flow_id, level="ERROR")
+    LoggingRepository.log_event(status="FINISHED", content={..., "is_healthy": is_healthy}, flow_id=flow_id, level="INFO")
     return is_healthy, error_message
 ```
 
@@ -133,15 +133,15 @@ class RedisRepository:
 
     @staticmethod
     def get_queue_statuses(flow_id):
-        OpenSearchRepository.log_event(status="STARTING", content={}, flow_id=flow_id, level="INFO")
+        LoggingRepository.log_event(status="STARTING", content={}, flow_id=flow_id, level="INFO")
         queue_statuses = []
         try:
             <queue>_depth = RedisRepository.r.llen(f"queue:{<QUEUE_CONST>}")
             # repeat per queue if more than one
             queue_statuses = [RedisQueueStatus(service_name="Redis Queue (<QUEUE_CONST_NAME>)", queue_depth=<queue>_depth), ...]
         except Exception as err:
-            OpenSearchRepository.log_event(status="ERROR", content={"error": repr(err)}, flow_id=flow_id, level="ERROR")
-        OpenSearchRepository.log_event(status="FINISHED", content={"results_count": len(queue_statuses)}, flow_id=flow_id, level="INFO")
+            LoggingRepository.log_event(status="ERROR", content={"error": repr(err)}, flow_id=flow_id, level="ERROR")
+        LoggingRepository.log_event(status="FINISHED", content={"results_count": len(queue_statuses)}, flow_id=flow_id, level="INFO")
         return queue_statuses
 ```
 
@@ -159,7 +159,7 @@ from dotenv import load_dotenv
 from <service_pkg>.conts import <QUEUE_CONST>  # only when consumed inside run_health_check
 from <service_pkg>.repositories.<dep>_repository import <Dep>Repository
 from <service_pkg>.repositories.redis_repository import RedisRepository
-from <service_pkg>.repositories.opensearch_repository import OpenSearchRepository
+from <service_pkg>.repositories.logging_repository import LoggingRepository
 from <service_pkg>.schemas.monitor import ServiceStatus
 from <service_pkg>.services import azure_healthcheck_service  # only when Azure is in scope
 
@@ -170,7 +170,7 @@ class HealthCheckService:
 
     @staticmethod
     def run_health_check(flow_id):
-        OpenSearchRepository.log_event(status="STARTING", content={}, flow_id=flow_id, level="INFO")
+        LoggingRepository.log_event(status="STARTING", content={}, flow_id=flow_id, level="INFO")
         services_status = []
         try:
             with ThreadPoolExecutor(max_workers=5) as executor:
@@ -182,8 +182,8 @@ class HealthCheckService:
                 redis_ok, redis_err = redis_future.result()
             services_status = [ServiceStatus(service_name="<label1>", is_ok=<dep1>_ok, description=[<dep1>_err] if <dep1>_err else []), ServiceStatus(service_name="<label2>", is_ok=<dep2>_ok, description=[<dep2>_err] if <dep2>_err else []), ServiceStatus(service_name="Redis", is_ok=redis_ok, description=[redis_err] if redis_err else [])]
         except Exception as err:
-            OpenSearchRepository.log_event(status="ERROR", content={"error": repr(err)}, flow_id=flow_id, level="ERROR")
-        OpenSearchRepository.log_event(status="FINISHED", content={"results_count": len(services_status)}, flow_id=flow_id, level="INFO")
+            LoggingRepository.log_event(status="ERROR", content={"error": repr(err)}, flow_id=flow_id, level="ERROR")
+        LoggingRepository.log_event(status="FINISHED", content={"results_count": len(services_status)}, flow_id=flow_id, level="INFO")
         return services_status
 ```
 
@@ -202,7 +202,7 @@ from uuid import uuid4
 from fastapi import APIRouter
 
 from <service_pkg>.repositories.redis_repository import RedisRepository
-from <service_pkg>.repositories.opensearch_repository import OpenSearchRepository
+from <service_pkg>.repositories.logging_repository import LoggingRepository
 from <service_pkg>.schemas.monitor import RedisQueueStatus, ServiceStatus
 from <service_pkg>.services.healthcheck_service import HealthCheckService
 
@@ -212,18 +212,18 @@ router = APIRouter(prefix="/monitor", tags=["monitor"])
 @router.get("/applicative-health-check", response_model=list[ServiceStatus])
 def applicative_health_check():
     flow_id = str(uuid4())
-    OpenSearchRepository.log_event(status="STARTING", content={}, flow_id=flow_id, level="INFO")
+    LoggingRepository.log_event(status="STARTING", content={}, flow_id=flow_id, level="INFO")
     results = HealthCheckService.run_health_check(flow_id)
-    OpenSearchRepository.log_event(status="FINISHED", content={"results_count": len(results)}, flow_id=flow_id, level="INFO")
+    LoggingRepository.log_event(status="FINISHED", content={"results_count": len(results)}, flow_id=flow_id, level="INFO")
     return results
 
 
 @router.get("/redis-queues-check", response_model=list[RedisQueueStatus])
 def redis_queues_check():
     flow_id = str(uuid4())
-    OpenSearchRepository.log_event(status="STARTING", content={}, flow_id=flow_id, level="INFO")
+    LoggingRepository.log_event(status="STARTING", content={}, flow_id=flow_id, level="INFO")
     results = RedisRepository.get_queue_statuses(flow_id)
-    OpenSearchRepository.log_event(status="FINISHED", content={"results_count": len(results)}, flow_id=flow_id, level="INFO")
+    LoggingRepository.log_event(status="FINISHED", content={"results_count": len(results)}, flow_id=flow_id, level="INFO")
     return results
 ```
 
@@ -246,7 +246,7 @@ In `<service_pkg>/routes/api.py` add `monitor` to the imports and register `api_
   - `/redis-queues-check`: every entry `{ "service_name": "Redis Queue (<QUEUE_CONST_NAME>)", "queue_depth": <int> }` — no `is_ok`, no `description`.
 - Expected JSON (forced failure):
   - `/applicative-health-check`: `is_ok=false`, `description=["<repr-of-err>"]`.
-  - `/redis-queues-check`: returns `[]` (the OpenSearch ERROR log carries `repr(err)`).
+  - `/redis-queues-check`: returns `[]` (the ERROR log carries `repr(err)`).
 
 ### 8. Build the Megi submission package (`<microservice>/monitoring/`)
 
@@ -256,7 +256,7 @@ Files to copy:
 - [`README.md`](../../../.cursor/skills/create-applicative-health-check-monitoring/README.md) → `<microservice>/monitoring/README.md`
 - [`megi_form_values.md`](../../../.cursor/skills/create-applicative-health-check-monitoring/megi_form_values.md) → `<microservice>/monitoring/megi_form_values.md`
 - [`alerts_specification.md`](../../../.cursor/skills/create-applicative-health-check-monitoring/alerts_specification.md) → `<microservice>/monitoring/alerts_specification.md`
-- [`opensearch_queries.md`](../../../.cursor/skills/create-applicative-health-check-monitoring/opensearch_queries.md) → `<microservice>/monitoring/opensearch_queries.md`
+- [`log_queries.md`](../../../.cursor/skills/create-applicative-health-check-monitoring/log_queries.md) → `<microservice>/monitoring/log_queries.md`
 - [`generate_excel.py`](../../../.cursor/skills/create-applicative-health-check-monitoring/generate_excel.py) → `<microservice>/monitoring/generate_excel.py`
 
 Placeholders to substitute (ask the user for any unknown value — do NOT guess):
@@ -271,7 +271,7 @@ Placeholders to substitute (ask the user for any unknown value — do NOT guess)
 | `<REDIS_QUEUE_CONST_NAMES>` | The Redis queue constant name(s) wired in Step 3 | Step 3 output |
 | `<PRODUCTION_URL_BASE>` | OpenShift route base URL | Ask user |
 | `<OPENSHIFT_PROJECT>` / `<OPENSHIFT_APP>` | OpenShift project + app names | Ask user |
-| `<OPENSEARCH_LOG_INDEX_PATTERN>` / `<OTEL_SERVICE_NAME>` | OpenSearch log index pattern + OpenTelemetry service name | Ask user |
+| `<OTEL_SERVICE_NAME>` | OpenTelemetry service name used in local telemetry | Ask user |
 | `<TEAM_NAME>` / `<CONTACT_NAME>` / `<CONTACT_EMAIL>` / `<CONTACT_PHONE>` / `<NOTIFICATION_GROUP>` / `<NOC_CONTACT_EMAIL>` | Owning team + on-call contact metadata | Ask user |
 
 After substitution, run `python <microservice>/monitoring/generate_excel.py` from the microservice root to produce `<microservice_slug>_alerts.xlsx`. Confirm the script exits 0 and the xlsx file appears next to it.
@@ -288,7 +288,7 @@ After substitution, run `python <microservice>/monitoring/generate_excel.py` fro
 - Do NOT change CRM (`POST {}`) or Azure (`"HI"` / `models?api-version=...`) probe payloads when adapting an existing service.
 - Do NOT add probes outside the five allowed categories (DB / service-availability / Azure LLM / CRM / Redis). File storage, Kafka, S3, generic REST, etc. are explicitly out of scope.
 - Do NOT add type hints, docstrings, or comments to the new code.
-- Do NOT reposition, rename, or omit any `OpenSearchRepository.log_event(...)` call in the new code — each STARTING / FINISHED / ERROR call MUST appear at the same site as in the canonical reference files.
+- Do NOT reposition, rename, or omit any `LoggingRepository.log_event(...)` call in the new code — each STARTING / FINISHED / ERROR call MUST appear at the same site as in the canonical reference files.
 - Do NOT rewrite the Megi templates in this skill directory — copy them verbatim, only substitute the listed placeholders.
 - Do NOT regenerate xlsx files by hand — always run [`generate_excel.py`](../../../.cursor/skills/create-applicative-health-check-monitoring/generate_excel.py).
 
@@ -298,6 +298,6 @@ After substitution, run `python <microservice>/monitoring/generate_excel.py` fro
 - The microservice has a dependency outside the five allowed categories (e.g. Kafka, S3, file storage, third-party REST) — by default, do NOT add a probe for it. Confirm with the user before deviating.
 - The microservice has zero Redis queues — `redis-queues-check` should still exist but `RedisRepository.get_queue_statuses` returns `[]`. Confirm with the user.
 - The Redis queue env var has no constant in `conts.py` — confirm whether to add it there or read it from `redis_repository.py` module scope (the producer pattern: `REDIS_QUEUE = os.getenv("REDIS_QUEUE")` at the top of `redis_repository.py`).
-- Any Megi-package placeholder is unknown (`<PRODUCTION_URL_BASE>`, `<OPENSHIFT_PROJECT>`, `<OPENSHIFT_APP>`, `<OPENSEARCH_LOG_INDEX_PATTERN>`, `<OTEL_SERVICE_NAME>`, `<ALERT_NAME>`, `<CONTACT_*>`, `<NOTIFICATION_GROUP>`, `<NOC_CONTACT_EMAIL>`, etc.) — ask the user; do NOT guess or copy values from another existing project.
+- Any Megi-package placeholder is unknown (`<PRODUCTION_URL_BASE>`, `<OPENSHIFT_PROJECT>`, `<OPENSHIFT_APP>`, `<OTEL_SERVICE_NAME>`, `<ALERT_NAME>`, `<CONTACT_*>`, `<NOTIFICATION_GROUP>`, `<NOC_CONTACT_EMAIL>`, etc.) — ask the user; do NOT guess or copy values from another existing project.
 
 Ask one focused question, then stop.

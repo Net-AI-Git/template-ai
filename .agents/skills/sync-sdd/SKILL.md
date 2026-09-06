@@ -21,7 +21,7 @@ This skill **must** know which SDD to reconcile against. Resolve the target SDD 
 
 1. **User provided a path explicitly** → use it.
 2. **The task context names one SDD unambiguously** (e.g. the user said "the auth service SDD" and only one matches) → use it.
-3. **Otherwise** → list every SDD candidate under [`project/docs/SDD/`](../../../project/docs/SDD/) (any file/folder under that directory, regardless of extension — `.md`, `.docx`, `.pdf`, etc.), present the candidates to the user, and ask which one to sync. Do **not** default.
+3. **Otherwise** → list every SDD candidate under [`docs/SDD`](../../../docs/SDD) (any file/folder under that directory, regardless of extension — `.md`, `.docx`, `.pdf`, etc.), present the candidates to the user, and ask which one to sync. Do **not** default.
 
 If zero SDDs exist → ask the user where the SDD lives or whether to abort.
 
@@ -29,7 +29,7 @@ If zero SDDs exist → ask the user where the SDD lives or whether to abort.
 
 - The SDD can be **any format the team uses** (`.md`, `.docx`, `.pdf`, mixed `.md` + diagrams). Read it as plain text where possible; if the format is binary, ask the user to summarize the relevant sections or convert to text.
 - This skill does **not** assume a fixed section layout. It does not require sections numbered 1-6 or any specific headings.
-- The skill extracts whatever architectural claims the SDD actually makes — file paths, layer rules, integrations, data-flow expectations — by reading the document. If the SDD is silent on a topic, the skill falls back to [`.Codex/rules/`](../../../.Codex/rules/) only.
+- The skill extracts whatever architectural claims the SDD actually makes — file paths, layer rules, integrations, data-flow expectations — by reading the document. If the SDD is silent on a topic, the skill falls back to [`.cursor/rules`](../../../.cursor/rules) only.
 
 ## Scope (when this skill activates)
 
@@ -65,7 +65,7 @@ If the SDD does not cover one of these, the skill simply does not check it. It d
 - Read the SDD in full (or have the user summarize it if the format is binary).
 - Extract the architectural claims it actually makes — do not assume claims it does not contain.
 - When verifying those claims against a change that spans many files/layers, fan out the read-only code inspection with the `Agent` tool (`Explore` subagent) — one subagent per SDD claim or per layer — each returning whether the current code matches that claim. Synthesize the results yourself. This is an efficiency mechanism only; it does not change which claims are checked or the conflict-resolution flow.
-- If the SDD is silent on the area the change touches → fall back to [`.Codex/rules/`](../../../.Codex/rules/) and proceed; do not block.
+- If the SDD is silent on the area the change touches → fall back to [`.cursor/rules`](../../../.cursor/rules) and proceed; do not block.
 
 ### Step 2 — Plan the change against both contracts
 Before any edits:
@@ -80,7 +80,7 @@ Before any edits:
 - The change must satisfy:
   - the user's intent,
   - the SDD claims listed in Step 2,
-  - all [`.Codex/rules/`](../../../.Codex/rules/) (rules win over SDD on style; SDD wins on architecture).
+  - all [`.cursor/rules`](../../../.cursor/rules) (rules win over SDD on style; SDD wins on architecture).
 
 ### Step 4 — Verify post-condition
 After edits, re-check each SDD claim identified in Step 1 against the new code. For every mismatch, classify and act:
@@ -135,7 +135,7 @@ C. Drop the user request entirely.
 - Do NOT edit the chosen SDD without explicit user approval (Option B).
 - Do NOT silently choose between the user request and the SDD — Step 5 is mandatory when they conflict.
 - Do NOT invent SDD content to "patch" a check.
-- Do NOT use this skill to enforce style/formatting — that is [`.Codex/rules/03-code-quality.md`](../../../.Codex/rules/03-code-quality.md:1).
+- Do NOT use this skill to enforce style/formatting — that is [`.cursor/rules/03-code-quality.mdc`](../../../.cursor/rules/03-code-quality.mdc:1).
 - Do NOT report a drift as "fixed" without rerunning Step 4 end-to-end.
 - Do NOT touch files outside scope (tests, notebooks, static).
 

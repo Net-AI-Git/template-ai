@@ -1,8 +1,8 @@
 # Phase 3 — Error Handling & OpenTelemetry Logging (Hardening)
 
-> Code generated → [`02-code-layout.md`](02-code-layout.md) | Validated → [`03-code-quality.md`](03-code-quality.md)
-> Repos → [`project/src/repositories/AGENTS.md`](../../project/src/repositories/AGENTS.md)
-> **Scope:** Sections 1–4 govern services and repositories. Agent, tool, and orchestration lifecycle handling follows the target directory's `AGENTS.md` and MUST preserve framework interrupts, cancellations, checkpoints, and resumable state.
+> Code generated → [`.cursor/rules/02-code-layout.mdc`](../../.cursor/rules/02-code-layout.mdc) | Validated → [`.cursor/rules/03-code-quality.mdc`](../../.cursor/rules/03-code-quality.mdc)
+> Repos → [`.cursor/rules/src-repositories.mdc`](../../.cursor/rules/src-repositories.mdc)
+> **Scope:** Sections 1–4 govern services and repositories. Agent, tool, and orchestration lifecycle handling follows the matching `.cursor/rules` directory file and MUST preserve framework interrupts, cancellations, checkpoints, and resumable state.
 
 ## SECTION 1: THE SINGLE TRY/EXCEPT PATTERN
 

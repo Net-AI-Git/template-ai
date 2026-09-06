@@ -6,12 +6,12 @@ This folder contains everything needed to submit a "הקמת ניטור אפלי
 
 | File | Purpose |
 |---|---|
-| [`README.md`](README.md) | This file — entry point and instructions |
-| [`megi_form_values.md`](megi_form_values.md) | Copy-paste values for each field in the Megi form |
-| [`alerts_specification.md`](alerts_specification.md) | Full specification of the <N> OpenSearch alerts (human-readable) |
-| [`opensearch_queries.md`](opensearch_queries.md) | OpenSearch PPL queries (extracted, copy-paste ready) |
-| [`<microservice_slug>_alerts.xlsx`](<microservice_slug>_alerts.xlsx) | Excel attachment for the **<microservice_slug>** Megi request |
-| [`generate_excel.py`](generate_excel.py) | Script that regenerates the xlsx files if specifications change |
+| [`README.md`](../../../.cursor/skills/create-applicative-health-check-monitoring/README.md) | This file — entry point and instructions |
+| [`megi_form_values.md`](../../../.cursor/skills/create-applicative-health-check-monitoring/megi_form_values.md) | Copy-paste values for each field in the Megi form |
+| [`alerts_specification.md`](../../../.cursor/skills/create-applicative-health-check-monitoring/alerts_specification.md) | Full specification of the <N> OpenSearch alerts (human-readable) |
+| [`opensearch_queries.md`](../../../.cursor/skills/create-applicative-health-check-monitoring/opensearch_queries.md) | OpenSearch PPL queries (extracted, copy-paste ready) |
+| [`<microservice_slug>_alerts.xlsx`](../../../.cursor/skills/create-applicative-health-check-monitoring/<microservice_slug>_alerts.xlsx) | Excel attachment for the **<microservice_slug>** Megi request |
+| [`generate_excel.py`](../../../.cursor/skills/create-applicative-health-check-monitoring/generate_excel.py) | Script that regenerates the xlsx files if specifications change |
 
 ## 📋 What is being monitored
 
@@ -45,9 +45,9 @@ Each alert fires when the corresponding microservice's `/api/monitor/applicative
 
 1. [ ] Verify the production URLs are correct (consult DevOps).
 2. [ ] Open Megi → "שירותי ניטור" → "הקמת ניטור אפליקטיבי".
-3. [ ] Fill all form fields using values from [`megi_form_values.md`](megi_form_values.md).
+3. [ ] Fill all form fields using values from [`megi_form_values.md`](../../../.cursor/skills/create-applicative-health-check-monitoring/megi_form_values.md).
 4. [ ] Submit 1 request per microservice. For each request, attach the matching xlsx file.
-5. [ ] Send contact info to `<NOC_CONTACT_EMAIL>` (Hebrew email template ready in [`megi_form_values.md`](megi_form_values.md) — section "📧 מייל ל-NOC"):
+5. [ ] Send contact info to `<NOC_CONTACT_EMAIL>` (Hebrew email template ready in [`megi_form_values.md`](../../../.cursor/skills/create-applicative-health-check-monitoring/megi_form_values.md) — section "📧 מייל ל-NOC"):
     - Recipient: `<CONTACT_NAME> — <CONTACT_EMAIL> — <CONTACT_PHONE>`
     - Notification group: `<NOTIFICATION_GROUP>`
 

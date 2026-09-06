@@ -14,7 +14,7 @@
 | **גורם מטפל בתקלה** | `<TEAM_NAME>` |
 | **שעות מענה טלפוני** | `Day Only` |
 | **האם לשלוח התראות לNOC?** | `כן` |
-| **קובץ מצורף** | [`<microservice_slug>_alerts.xlsx`](<microservice_slug>_alerts.xlsx) |
+| **קובץ מצורף** | [`<microservice_slug>_alerts.xlsx`](../../../.cursor/skills/create-applicative-health-check-monitoring/<microservice_slug>_alerts.xlsx) |
 
 ### פירוט (מהות הניטור)
 ```

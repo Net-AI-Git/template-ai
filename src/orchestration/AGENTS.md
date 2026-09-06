@@ -5,8 +5,8 @@ The system-level control plane for multi-agent flows. This layer owns execution 
 
 ## Contains
 - One flat workflow module per use case: `<flow_name>_workflow.py`.
-- Workflow state contracts in [`../schemas/`](../schemas/), not inline models.
-- Agent definitions in [`../agents/`](../agents/), imported and composed here.
+- Workflow state contracts in [`../schemas/`](../schemas), not inline models.
+- Agent definitions in [`../agents/`](../agents), imported and composed here.
 
 ## Coding Rules
 - Agentic routes call exactly one orchestration entry point with `task_data` and `flow_id`.
@@ -27,8 +27,8 @@ The system-level control plane for multi-agent flows. This layer owns execution 
 - No silent fallback from a failed approval, checkpoint, or validation step.
 
 ## See Also
-- [`../agents/AGENTS.md`](../agents/AGENTS.md) — specialized runtime agents.
-- [`../tools/AGENTS.md`](../tools/AGENTS.md) — agent-callable business adapters.
-- [`../prompts/AGENTS.md`](../prompts/AGENTS.md) — external instructions.
-- [`../schemas/AGENTS.md`](../schemas/AGENTS.md) — workflow state contracts.
+- [`.cursor/rules/src-agents.mdc`](../../.cursor/rules/src-agents.mdc) — specialized runtime agents.
+- [`.cursor/rules/src-tools.mdc`](../../.cursor/rules/src-tools.mdc) — agent-callable business adapters.
+- [`.cursor/rules/src-prompts.mdc`](../../.cursor/rules/src-prompts.mdc) — external instructions.
+- [`.cursor/rules/src-schemas.mdc`](../../.cursor/rules/src-schemas.mdc) — workflow state contracts.
 - [`../../docs/opensearch.md`](../../docs/opensearch.md) — trace correlation and GenAI observability.

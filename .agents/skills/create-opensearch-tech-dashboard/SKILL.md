@@ -1,17 +1,17 @@
 ---
 name: create-opensearch-tech-dashboard
-description: Build or review an OpenSearch technical dashboard for one microservice or a multi-service pipeline using emitted OpenTelemetry log events. Enforces PPL, saved-object, performance, and UX rules under `project/opensearch_dashboard`.
+description: Build or review an OpenSearch technical dashboard for one microservice or a multi-service pipeline using emitted OpenTelemetry log events. Enforces PPL, saved-object, performance, and UX rules under `opensearch_dashboard`.
 ---
 
 # create-opensearch-tech-dashboard
 
 ## Purpose
 
-Create or review an OpenSearch Dashboards saved-object export under [`project/opensearch_dashboard/`](../../../project/opensearch_dashboard/) using events already emitted by `OpenSearchRepository.log_event(...)`. The skill reads instrumentation and manages dashboard artifacts only; it never changes application code, probes, endpoints, or alerts.
+Create or review an OpenSearch Dashboards saved-object export under [`opensearch_dashboard/`](../../../opensearch_dashboard) using events already emitted by `OpenSearchRepository.log_event(...)`. The skill reads instrumentation and manages dashboard artifacts only; it never changes application code, probes, endpoints, or alerts.
 
 ## Required Input
 
-- Target dashboard name and output path. Default to `project/opensearch_dashboard/<dashboard_name>.ndjson`.
+- Target dashboard name and output path. Default to `opensearch_dashboard/<dashboard_name>.ndjson`.
 - Target microservice names and their exact `OTEL_SERVICE_NAME` values.
 - Log index pattern. Default to `logs-otel-v1*` only when confirmed by the deployed stack.
 - Dashboard purpose and requested KPIs.
@@ -68,7 +68,7 @@ Include only panels supported by emitted data, in this order:
 - Do not hand-edit opaque saved-object internals without a confirmed OpenSearch Dashboards version.
 - Do not add unsupported panels or duplicate identical queries.
 - Do not modify application code or `opensearch_repository.py`.
-- Do not write dashboard artifacts outside `project/opensearch_dashboard/` unless the user specifies another path.
+- Do not write dashboard artifacts outside `opensearch_dashboard/` unless the user specifies another path.
 
 ## When to Ask Instead of Acting
 

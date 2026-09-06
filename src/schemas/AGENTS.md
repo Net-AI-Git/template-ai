@@ -22,6 +22,6 @@ All Pydantic `BaseModel` declarations. Schemas describe data shapes flowing betw
 - No inheritance chains deeper than one level beyond `BaseModel`.
 
 ## See Also
-- [`.Codex/rules/02-code-layout.md`](../../../.Codex/rules/02-code-layout.md:1) Section 1 (all `BaseModel`s live here).
-- [`.Codex/rules/03-code-quality.md`](../../../.Codex/rules/03-code-quality.md:1) Section 5 (the type-hint exception).
-- [`project/docs/AGENTS.md`](../../docs/AGENTS.md:1) — per-feature SDD layout (no global SDD).
+- [`.cursor/rules/02-code-layout.mdc`](../../.cursor/rules/02-code-layout.mdc:1) Section 1 (all `BaseModel`s live here).
+- [`.cursor/rules/03-code-quality.mdc`](../../.cursor/rules/03-code-quality.mdc:1) Section 5 (the type-hint exception).
+- [`.cursor/rules/docs.mdc`](../../.cursor/rules/docs.mdc:1) — per-feature SDD layout (no global SDD).

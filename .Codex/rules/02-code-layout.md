@@ -1,8 +1,8 @@
 # Phase 1 — Code Layout
 
-> Phase 0 → [`01-teach-lesson.md`](01-teach-lesson.md) | Next → [`03-code-quality.md`](03-code-quality.md) → [`04-error-and-logging.md`](04-error-and-logging.md)
-> Repository specifics → [`project/src/repositories/AGENTS.md`](../../project/src/repositories/AGENTS.md) | Prompt specifics → [`project/src/prompts/AGENTS.md`](../../project/src/prompts/AGENTS.md)
-> **Scope:** *where* code lives — files, directories, layers, placement, layer contracts. Per-function quality (size, formatting, variables, minimalism, data safety) lives in [`03-code-quality.md`](03-code-quality.md).
+> Phase 0 → [`.cursor/rules/01-teach-lesson.mdc`](../../.cursor/rules/01-teach-lesson.mdc) | Next → [`.cursor/rules/03-code-quality.mdc`](../../.cursor/rules/03-code-quality.mdc) → [`.cursor/rules/04-error-and-logging.mdc`](../../.cursor/rules/04-error-and-logging.mdc)
+> Repository specifics → [`.cursor/rules/src-repositories.mdc`](../../.cursor/rules/src-repositories.mdc) | Prompt specifics → [`.cursor/rules/src-prompts.mdc`](../../.cursor/rules/src-prompts.mdc)
+> **Scope:** *where* code lives — files, directories, layers, placement, layer contracts. Per-function quality (size, formatting, variables, minimalism, data safety) lives in [`.cursor/rules/03-code-quality.mdc`](../../.cursor/rules/03-code-quality.mdc).
 
 ## SECTION 1: FILE & DIRECTORY STRUCTURE — FLAT, NOT NESTED
 
@@ -36,11 +36,11 @@
 > Why one home per concern: every dependency, prompt, and runtime responsibility stays swappable and auditable from a predictable path.
 
 - **SQL** → `oracle_repository.py` only. `text(...)` defined inside the function body — never at class or module level. SQL MUST NOT appear in service or GPT files.
-- **CRM API** → `crm_repository.py` only. CRM calls MUST NOT appear in service/GPT/Oracle files. Payload body of **1–3 lines** → service calls `CrmRepository.send_to_crm()` directly with the payload inline (no wrapper method — see [`03-code-quality.md`](03-code-quality.md) Section 5). Payload body of **4+ lines** → dedicated method in `crm_repository.py`.
+- **CRM API** → `crm_repository.py` only. CRM calls MUST NOT appear in service/GPT/Oracle files. Payload body of **1–3 lines** → service calls `CrmRepository.send_to_crm()` directly with the payload inline (no wrapper method — see [`.cursor/rules/03-code-quality.mdc`](../../.cursor/rules/03-code-quality.mdc) Section 5). Payload body of **4+ lines** → dedicated method in `crm_repository.py`.
 - **Agent definitions** → `agents/` only. Agents use assigned tools or delegated agents and never access services or repositories directly.
 - **LLM-callable tools** → `tools/` only. Tools call services and never own external clients.
 - **Multi-agent coordination** → `orchestration/` only. Routing, state transitions, budgets, retries, checkpoints, and approvals live here.
-- **Prompts** → external files under `prompts/` only. No authored prompt text in Python code. Full prompt standards → [`prompts/AGENTS.md`](../../project/src/prompts/AGENTS.md).
+- **Prompts** → external files under `prompts/` only. No authored prompt text in Python code. Full prompt standards → [`.cursor/rules/src-prompts.mdc`](../../.cursor/rules/src-prompts.mdc).
 - **Pydantic `BaseModel`** → `schemas/` only.
 - **Constants** → `conts.py` per microservice. Never inline in functions/classes.
 

@@ -12,6 +12,6 @@ Run an arbitrary PPL query and write its results to a timestamped JSON file with
 - Keep all filtering and time logic in PPL; the client remains query-agnostic.
 
 ## Hard Rules
-- Do not wire this tool into `project/src` or FastAPI.
+- Do not wire this tool into `src` or FastAPI.
 - Do not change the timestamped, non-overwriting output behavior.
 - Never commit generated files under `audit_log/`.

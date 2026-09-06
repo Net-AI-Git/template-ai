@@ -1,8 +1,8 @@
 # Phase 2 — Code Quality
 
-> Phase 1 → [`02-code-layout.md`](02-code-layout.md) | Next → [`04-error-and-logging.md`](04-error-and-logging.md)
-> Repository specifics → [`project/src/repositories/AGENTS.md`](../../project/src/repositories/AGENTS.md) | Prompt specifics → [`project/src/prompts/AGENTS.md`](../../project/src/prompts/AGENTS.md)
-> **Scope:** per-function quality — how each function is written. File / layer / placement decisions live in [`02-code-layout.md`](02-code-layout.md) and are NOT restated here.
+> Phase 1 → [`.cursor/rules/02-code-layout.mdc`](../../.cursor/rules/02-code-layout.mdc) | Next → [`.cursor/rules/04-error-and-logging.mdc`](../../.cursor/rules/04-error-and-logging.mdc)
+> Repository specifics → [`.cursor/rules/src-repositories.mdc`](../../.cursor/rules/src-repositories.mdc) | Prompt specifics → [`.cursor/rules/src-prompts.mdc`](../../.cursor/rules/src-prompts.mdc)
+> **Scope:** per-function quality — how each function is written. File / layer / placement decisions live in [`.cursor/rules/02-code-layout.mdc`](../../.cursor/rules/02-code-layout.mdc) and are NOT restated here.
 
 ## SECTION 1: FUNCTION SIZE & SPLITTING
 
@@ -53,7 +53,7 @@
 - No comments or docstrings except required file headers and tool descriptions consumed by the agent runtime.
 - Type annotations are allowed only where required by Pydantic, FastAPI, or the agent/tool/orchestration runtime. Services and repositories remain plain Python unless their directory guide states otherwise.
 - No unused return values — if no caller reads the result, use a bare `return` (no value).
-- No trivial wrappers: if a function only constructs args (**1–3 lines**) and delegates → inline at call site. **4+ lines** of construction justify a dedicated method — the same threshold [`02-code-layout.md`](02-code-layout.md) Section 3 uses for CRM payloads. Wrappers are also justified by complex logic (loops, conditionals, multi-step). If a shared method already logs STARTING/FINISHED/ERROR → wrappers MUST NOT add duplicate logs.
+- No trivial wrappers: if a function only constructs args (**1–3 lines**) and delegates → inline at call site. **4+ lines** of construction justify a dedicated method — the same threshold [`.cursor/rules/02-code-layout.mdc`](../../.cursor/rules/02-code-layout.mdc) Section 3 uses for CRM payloads. Wrappers are also justified by complex logic (loops, conditionals, multi-step). If a shared method already logs STARTING/FINISHED/ERROR → wrappers MUST NOT add duplicate logs.
 
 ## SECTION 6: DATA SAFETY
 
@@ -75,4 +75,4 @@
 - [ ] No unused return values — bare `return` if discarded (Section 5)
 - [ ] No trivial wrappers (1–3 lines of arg construction → inline), no redundant logging (Section 5)
 - [ ] No `DELETE` + `INSERT` for idempotent writes (Section 6)
-- [ ] Phase 1 layout rules already enforced (see [`02-code-layout.md`](02-code-layout.md))
+- [ ] Phase 1 layout rules already enforced (see [`.cursor/rules/02-code-layout.mdc`](../../.cursor/rules/02-code-layout.mdc))

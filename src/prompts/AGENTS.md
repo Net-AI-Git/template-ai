@@ -15,10 +15,10 @@ Single source of truth for all authored LLM instructions. Prompt text is version
 - Do not create feature subdirectories, a second prompt location, or multiple prompt formats.
 
 ## Prompt Experiments
-- Control, candidates, datasets, runners, and results live in one named experiment under [`../../tests/`](../../tests/).
+- Control, candidates, datasets, runners, and results live in one named experiment under [`../../tests/`](../../tests).
 - Production code never selects an experimental variant.
 - After approval, copy only the winning prompt content into the consumer's production prompt file.
-- Historical experiment inputs and results remain in [`../../tests/`](../../tests/).
+- Historical experiment inputs and results remain in [`../../tests/`](../../tests).
 
 ## Prompt Structure
 - Wrap the entire prompt in `[INSTRUCTIONS]...[/INSTRUCTIONS]`.
@@ -68,7 +68,7 @@ Single source of truth for all authored LLM instructions. Prompt text is version
 - No duplicated prompt text across unrelated production consumers.
 
 ## See Also
-- [`../agents/AGENTS.md`](../agents/AGENTS.md) — agent consumers.
-- [`../repositories/AGENTS.md`](../repositories/AGENTS.md) — direct GPT consumers and parsing.
-- [`../../tests/AGENTS.md`](../../tests/AGENTS.md) — offline prompt experiments.
-- [`.Codex/rules/reference/gpt_feature_name_repository.py`](../../../.Codex/rules/reference/gpt_feature_name_repository.py) — external-prompt loading reference.
+- [`.cursor/rules/src-agents.mdc`](../../.cursor/rules/src-agents.mdc) — agent consumers.
+- [`.cursor/rules/src-repositories.mdc`](../../.cursor/rules/src-repositories.mdc) — direct GPT consumers and parsing.
+- [`.cursor/rules/tests.mdc`](../../.cursor/rules/tests.mdc) — offline prompt experiments.
+- [`.cursor/rules/reference/gpt_feature_name_repository.py`](../../.cursor/rules/reference/gpt_feature_name_repository.py) — external-prompt loading reference.

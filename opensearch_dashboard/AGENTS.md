@@ -25,4 +25,4 @@ Version-controlled OpenSearch Dashboards saved objects and the PPL queries that 
 ## See Also
 - [`../docs/opensearch.md`](../docs/opensearch.md:1)
 - [`../src/repositories/opensearch_repository.py`](../src/repositories/opensearch_repository.py:1)
-- [`../../.Codex/rules/04-error-and-logging.md`](../../.Codex/rules/04-error-and-logging.md:1)
+- [`../../.cursor/rules/04-error-and-logging.mdc`](../.cursor/rules/04-error-and-logging.mdc:1)

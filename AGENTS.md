@@ -1,22 +1,22 @@
-# AGENTS.md — Project Memory (Codex)
+# AGENTS.md — Project Memory (Cursor)
 
-> Auto-loaded by Codex at session start. This is a **pointer index only** — the canonical, binding ruleset lives under [`.Codex/rules/`](.Codex/rules/) and is the single source of truth. Do NOT duplicate or paraphrase those rules here.
+> Auto-loaded by Cursor at session start. This is a **pointer index only** — the canonical, binding ruleset lives under [`.cursor/rules`](.cursor/rules) and is the single source of truth. Do NOT duplicate or paraphrase those rules here.
 
 ## Read Before Writing Any Code (binding, in order)
 
-1. [`.Codex/rules/00-overview.md`](.Codex/rules/00-overview.md) — ruleset map + enforcement order.
-2. [`.Codex/rules/01-teach-lesson.md`](.Codex/rules/01-teach-lesson.md) — Phase 0: what to read before each task type.
-3. [`.Codex/rules/02-code-layout.md`](.Codex/rules/02-code-layout.md) — Phase 1: file structure, naming, layer placement.
-4. [`.Codex/rules/03-code-quality.md`](.Codex/rules/03-code-quality.md) — Phase 2: function size, formatting, minimal code.
-5. [`.Codex/rules/04-error-and-logging.md`](.Codex/rules/04-error-and-logging.md) — Phase 3: single try/except, OpenTelemetry logging.
+1. [`.cursor/rules/00-overview.mdc`](.cursor/rules/00-overview.mdc) — ruleset map + enforcement order.
+2. [`.cursor/rules/01-teach-lesson.mdc`](.cursor/rules/01-teach-lesson.mdc) — Phase 0: what to read before each task type.
+3. [`.cursor/rules/02-code-layout.mdc`](.cursor/rules/02-code-layout.mdc) — Phase 1: file structure, naming, layer placement.
+4. [`.cursor/rules/03-code-quality.mdc`](.cursor/rules/03-code-quality.mdc) — Phase 2: function size, formatting, minimal code.
+5. [`.cursor/rules/04-error-and-logging.mdc`](.cursor/rules/04-error-and-logging.mdc) — Phase 3: single try/except, OpenTelemetry logging.
 
-Reference implementation: [`.Codex/rules/reference/gpt_feature_name_repository.py`](.Codex/rules/reference/gpt_feature_name_repository.py) — canonical GPT repository shape.
+Reference implementation: [`.cursor/rules/reference/gpt_feature_name_repository.py`](.cursor/rules/reference/gpt_feature_name_repository.py) — canonical GPT repository shape.
 
 ## Skills (auto-invoked)
 
-Skill definitions live in [`.agents/skills/`](.agents/skills/). Each reads its rules fresh from [`.Codex/rules/`](.Codex/rules/):
-- `create-skill` / `update-skill` — manage skills under `.agents/skills/`.
-- `create-rule` / `update-rule` — manage rules under `.Codex/rules/`.
+Skill definitions live in [`.cursor/skills`](.cursor/skills). Each reads its rules fresh from [`.cursor/rules`](.cursor/rules):
+- `create-skill` / `update-skill` — manage skills under `.cursor/skills/`.
+- `create-rule` / `update-rule` — manage rules under `.cursor/rules/`.
 - `create-command` / `update-command` — redirect legacy command requests to repository skills.
 - `code-review` — validate changed files against every rule (read-only).
 - `sync-sdd` — reconcile code changes with a chosen SDD.
@@ -24,7 +24,7 @@ Skill definitions live in [`.agents/skills/`](.agents/skills/). Each reads its r
 
 ## Directory-Scoped Standards
 
-Each subdirectory under [`project/src/`](project/src/) has a nested `AGENTS.md` that is binding inside that directory. Codex auto-loads a subdirectory's `AGENTS.md` when it reads files in that directory. Runtime agent boundaries live in `orchestration/`, `agents/`, `tools/`, and `prompts/`; external-system rules live in `repositories/`. Start at [`project/src/AGENTS.md`](project/src/AGENTS.md).
+Directory-scoped standards live under [`.cursor/rules/`](.cursor/rules/) (`src.mdc`, `src-services.mdc`, `src-repositories.mdc`, and the other directory files). Runtime agent boundaries live in `orchestration/`, `agents/`, `tools/`, and `prompts/`; external-system rules live in `repositories/`. Start at [`.cursor/rules/src.mdc`](.cursor/rules/src.mdc).
 
 ## Communication & Behavior
 
@@ -40,4 +40,4 @@ Each subdirectory under [`project/src/`](project/src/) has a nested `AGENTS.md` 
 
 ## Enforcement
 
-On any conflict between this file and [`.Codex/rules/`](.Codex/rules/), the canonical ruleset wins. This file never overrides it.
+On any conflict between this file and [`.cursor/rules`](.cursor/rules), the canonical ruleset wins. This file never overrides it.

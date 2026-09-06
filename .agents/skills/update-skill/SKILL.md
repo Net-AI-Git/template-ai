@@ -1,19 +1,19 @@
 ---
 name: update-skill
-description: Modify an existing named skill under `.agents/skills` based on the user's exact request — minimal wording, no inference, no scope creep. Updates every existing mention of the subject inside the skill for consistency. Use when the user asks to change, tighten, relax, rephrase, extend, or remove skill behavior.
+description: Modify an existing named skill under `.cursor/skills` based on the user's exact request — minimal wording, no inference, no scope creep. Updates every existing mention of the subject inside the skill for consistency. Use when the user asks to change, tighten, relax, rephrase, extend, or remove skill behavior.
 ---
 
 # update-skill
 
 ## Purpose
 
-Apply a skill change requested by the user to a single existing `SKILL.md` under [`.agents/skills/`](../), updating every mention of the subject inside that skill (description — including its "Use when ..." activation clause —, procedure, prohibitions, ask-instead clauses) so the skill stays internally consistent.
+Apply a skill change requested by the user to a single existing `SKILL.md` under [`.cursor/skills`](../../../.cursor/skills), updating every mention of the subject inside that skill (description — including its "Use when ..." activation clause —, procedure, prohibitions, ask-instead clauses) so the skill stays internally consistent.
 
 If the targeted skill does not exist → STOP and tell the user to run `create-skill` instead. This skill does not create new skills.
 
 ## Required Input
 
-- The target skill name. If missing or ambiguous → list all skills under [`.agents/skills/`](../) and ask, do not pick.
+- The target skill name. If missing or ambiguous → list all skills under [`.cursor/skills`](../../../.cursor/skills) and ask, do not pick.
 - The change the user wants, in their own words. Example: "the sync-sdd skill must also reject changes to repository AGENTS.md without explicit approval".
 
 If the wording is too vague to compress without losing meaning → ask one focused question, then stop.
@@ -21,7 +21,7 @@ If the wording is too vague to compress without losing meaning → ask one focus
 ## Procedure
 
 ### Step 1 — Locate the target skill
-- Confirm exactly one [`.agents/skills/<name>/SKILL.md`](../) matches.
+- Confirm exactly one [`.cursor/skills/<name>/SKILL.md`](../../../.cursor/skills) matches.
 - If no match → STOP and redirect to `create-skill`.
 - If multiple plausible matches → ask, do not pick.
 
@@ -39,7 +39,7 @@ If the wording is too vague to compress without losing meaning → ask one focus
 - Match the bullet style, indentation, and heading conventions of neighbouring content.
 - Keep the `name` / `description` front-matter format intact (two fields only — no `trigger`; the activation context lives in `description`'s "Use when ..." clause). Update `description` only if the user's change affects the skill's purpose or activation.
 - Frontmatter constraints are hard platform requirements — a violation silently breaks skill discovery. After editing, the file MUST still satisfy: `---` on line 1 **and a closing `---` line** before the `# <name>` heading; `name` lowercase letters/numbers/hyphens only, ≤ 64 chars, matching the directory, no XML tags, and free of the reserved words `anthropic` / `Codex`; `description` non-empty, ≤ 1024 chars, third person, stating what **and** when; body ≤ 500 lines; forward-slash relative paths only; every MCP tool named fully qualified as `ServerName:tool_name`; no time-sensitive wording ("new", "currently", "as of <version>").
-- Write generically — never bind the skill to a specific feature name, service, or project. Use placeholders (e.g. `<feature_name>`, `<name>`) and general phrasing so it stays reusable when `.Codex/` is copied to another project.
+- Write generically — never bind the skill to a specific feature name, service, or project. Use placeholders (e.g. `<feature_name>`, `<name>`) and general phrasing so it stays reusable when `.cursor/` is copied to another project.
 - No examples, no rationale, no preamble — unless the user explicitly asked for them.
 
 ### Step 5 — Apply in one pass

@@ -1,19 +1,19 @@
 ---
 name: update-command
-description: Update the repository skill that replaced a legacy project slash command. Updates every affected mention for consistency. Use when the user asks to change an existing custom command; do not edit or create `.Codex/commands` files.
+description: Update the repository skill that replaced a legacy project slash command. Updates every affected mention for consistency. Use when the user asks to change an existing custom command; do not edit or create `.cursor/commands` files.
 ---
 
 # update-command
 
 ## Purpose
 
-Apply a command change requested by the user to its corresponding repository skill under [`.agents/skills/`](../), updating every affected mention so the skill stays internally consistent.
+Apply a command change requested by the user to its corresponding repository skill under [`.cursor/skills`](../../../.cursor/skills), updating every affected mention so the skill stays internally consistent.
 
 If the targeted command-style skill does not exist → STOP and tell the user to run `create-command` instead. This skill does not create new skills.
 
 ## Required Input
 
-- The target command name (with or without leading slash). If missing or ambiguous → list all skills under [`.agents/skills/`](../) and ask, do not pick.
+- The target command name (with or without leading slash). If missing or ambiguous → list all skills under [`.cursor/skills`](../../../.cursor/skills) and ask, do not pick.
 - The change the user wants, in their own words. Example: "the /connect-branch command must also report a final summary row count".
 
 If the wording is too vague to compress without losing meaning → ask one focused question, then stop.
@@ -21,7 +21,7 @@ If the wording is too vague to compress without losing meaning → ask one focus
 ## Procedure
 
 ### Step 1 — Locate the target skill
-- Confirm exactly one [`.agents/skills/<name>/SKILL.md`](../) matches.
+- Confirm exactly one [`.cursor/skills/<name>/SKILL.md`](../../../.cursor/skills) matches.
 - If no match → STOP and redirect to `create-command`.
 - If multiple plausible matches → ask, do not pick.
 
@@ -53,7 +53,7 @@ Reply in chat with: the file changed, every section touched, and each new/modifi
 
 - Do NOT create a new skill — redirect to `create-command`.
 - Do NOT modify any skill other than the one named by the user.
-- Do NOT create or edit `.Codex/commands` or `.claude/commands` files.
+- Do NOT create or edit `.cursor/commands` or `.claude/commands` files.
 - Do NOT extend the change to cover cases the user didn't mention.
 - Do NOT add corollaries, exceptions, or "while we're at it" edits.
 - Do NOT rephrase unrelated sections.

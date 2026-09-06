@@ -6,36 +6,36 @@ description: Orchestrate a full branch review by running four skills in sequence
 # full-review
 
 ## Purpose
-Run the project's four review skills back-to-back on the current branch as one gated pipeline: [`jira-review`](../jira-review/SKILL.md:1) → [`code-review`](../code-review/SKILL.md:1) → [`sync-sdd`](../sync-sdd/SKILL.md:1) → [`feature-test-doc`](../feature-test-doc/SKILL.md:1). Resolve the branch and its plan once and pass that context down. The read-only steps report; full-review applies code-review's reported fixes itself and loops until clean. Every gate (task not done, SDD decision, ambiguous feature) stops for one focused question. This skill only orchestrates.
+Run the project's four review skills back-to-back on the current branch as one gated pipeline: [`jira-review`](../../../.cursor/skills/jira-review/SKILL.md:1) → [`code-review`](../../../.cursor/skills/code-review/SKILL.md:1) → [`sync-sdd`](../../../.cursor/skills/sync-sdd/SKILL.md:1) → [`feature-test-doc`](../../../.cursor/skills/feature-test-doc/SKILL.md:1). Resolve the branch and its plan once and pass that context down. The read-only steps report; full-review applies code-review's reported fixes itself and loops until clean. Every gate (task not done, SDD decision, ambiguous feature) stops for one focused question. This skill only orchestrates.
 
 ## Required Input
 - None up front. Context is resolved in Step 0.
 - **Current branch** — resolved in Step 0; it contains `PDA-<number>`.
-- **Plan** — [`project/plans/<branch-name>.md`](../../../project/plans/), written by [`create-plan`](../create-plan/SKILL.md:1). If missing → Step 0 stops.
+- **Plan** — [`plans/<branch-name>.md`](../../../plans/), written by [`create-plan`](../../../.cursor/skills/create-plan/SKILL.md:1). If missing → Step 0 stops.
 
 ## Procedure
 
 ### Step 0 — Resolve shared context
 - Get the current branch: `git rev-parse --abbrev-ref HEAD`. Confirm it contains `PDA-<number>`; if not → ask which branch to review, then continue.
-- Resolve [`project/plans/<branch-name>.md`](../../../project/plans/), sanitizing `/` → `-` the same way `create-plan` does. Read it directly (existence check is not approval-gated).
+- Resolve [`plans/<branch-name>.md`](../../../plans/), sanitizing `/` → `-` the same way `create-plan` does. Read it directly (existence check is not approval-gated).
 - If no matching plan exists → STOP and report: no plan for this branch, nothing to orchestrate against.
 - Hold the resolved branch, plan content, and derived feature-name candidate as the shared context passed to every step below.
 
 ### Step 1 — jira-review (gate: task done?)
-- Run [`jira-review`](../jira-review/SKILL.md:1) against the resolved branch and plan.
+- Run [`jira-review`](../../../.cursor/skills/jira-review/SKILL.md:1) against the resolved branch and plan.
 - If its verdict is `NOT DONE` → STOP, report exactly what is missing, and wait. Continue only when the verdict is `DONE` or the user explicitly approves continuing.
 
 ### Step 2 — code-review + fix loop
-- Run [`code-review`](../code-review/SKILL.md:1) (read-only) to get the violation list. Do NOT alter its read-only behavior — full-review is the only actor that edits.
+- Run [`code-review`](../../../.cursor/skills/code-review/SKILL.md:1) (read-only) to get the violation list. Do NOT alter its read-only behavior — full-review is the only actor that edits.
 - Apply fixes directly to the reported violations in `services/`/`repositories/` code.
 - Re-run `code-review` and loop fix → re-review until it reports clean, or until a max of **5 rounds**. If still not clean at the cap → STOP and report the remaining violations.
 
 ### Step 3 — sync-sdd (gate: SDD decision)
-- Run [`sync-sdd`](../sync-sdd/SKILL.md:1) to align the code with the chosen SDD.
-- If it stops mid-run (SDD missing, ambiguous, or a conflict needing a user decision) → surface its question verbatim and STOP for the answer. `project/docs/SDD/` may be empty, so this step commonly stops asking where the SDD is — that is expected, not an error.
+- Run [`sync-sdd`](../../../.cursor/skills/sync-sdd/SKILL.md:1) to align the code with the chosen SDD.
+- If it stops mid-run (SDD missing, ambiguous, or a conflict needing a user decision) → surface its question verbatim and STOP for the answer. `docs/SDD/` may be empty, so this step commonly stops asking where the SDD is — that is expected, not an error.
 
 ### Step 4 — feature-test-doc (gate: ambiguous feature)
-- Derive the FEATURE name from the branch name and run [`feature-test-doc`](../feature-test-doc/SKILL.md:1) to create/update the TDS.
+- Derive the FEATURE name from the branch name and run [`feature-test-doc`](../../../.cursor/skills/feature-test-doc/SKILL.md:1) to create/update the TDS.
 - If the branch name does not resolve to exactly one feature with certainty → STOP and ask the user for the feature name, then continue.
 
 ### Step 5 — Aggregated report (terminal + conversation only)

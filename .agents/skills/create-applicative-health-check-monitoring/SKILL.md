@@ -253,11 +253,11 @@ In `<service_pkg>/routes/api.py` add `monitor` to the imports and register `api_
 Templates live in this skill directory — copy each one verbatim into the new microservice's `monitoring/` folder, then substitute placeholders with the values gathered from the user.
 
 Files to copy:
-- [`README.md`](README.md) → `<microservice>/monitoring/README.md`
-- [`megi_form_values.md`](megi_form_values.md) → `<microservice>/monitoring/megi_form_values.md`
-- [`alerts_specification.md`](alerts_specification.md) → `<microservice>/monitoring/alerts_specification.md`
-- [`opensearch_queries.md`](opensearch_queries.md) → `<microservice>/monitoring/opensearch_queries.md`
-- [`generate_excel.py`](generate_excel.py) → `<microservice>/monitoring/generate_excel.py`
+- [`README.md`](../../../.cursor/skills/create-applicative-health-check-monitoring/README.md) → `<microservice>/monitoring/README.md`
+- [`megi_form_values.md`](../../../.cursor/skills/create-applicative-health-check-monitoring/megi_form_values.md) → `<microservice>/monitoring/megi_form_values.md`
+- [`alerts_specification.md`](../../../.cursor/skills/create-applicative-health-check-monitoring/alerts_specification.md) → `<microservice>/monitoring/alerts_specification.md`
+- [`opensearch_queries.md`](../../../.cursor/skills/create-applicative-health-check-monitoring/opensearch_queries.md) → `<microservice>/monitoring/opensearch_queries.md`
+- [`generate_excel.py`](../../../.cursor/skills/create-applicative-health-check-monitoring/generate_excel.py) → `<microservice>/monitoring/generate_excel.py`
 
 Placeholders to substitute (ask the user for any unknown value — do NOT guess):
 
@@ -290,7 +290,7 @@ After substitution, run `python <microservice>/monitoring/generate_excel.py` fro
 - Do NOT add type hints, docstrings, or comments to the new code.
 - Do NOT reposition, rename, or omit any `OpenSearchRepository.log_event(...)` call in the new code — each STARTING / FINISHED / ERROR call MUST appear at the same site as in the canonical reference files.
 - Do NOT rewrite the Megi templates in this skill directory — copy them verbatim, only substitute the listed placeholders.
-- Do NOT regenerate xlsx files by hand — always run [`generate_excel.py`](generate_excel.py).
+- Do NOT regenerate xlsx files by hand — always run [`generate_excel.py`](../../../.cursor/skills/create-applicative-health-check-monitoring/generate_excel.py).
 
 ## When to Ask Instead of Acting
 

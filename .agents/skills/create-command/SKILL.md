@@ -1,13 +1,13 @@
 ---
 name: create-command
-description: Convert a request for a new project slash command into a named repository skill under `.agents/skills`. If a skill with overlapping purpose already exists, stop and redirect to `update-command`. Use when the user asks to add or define a custom project command.
+description: Convert a request for a new project slash command into a named repository skill under `.cursor/skills`. If a skill with overlapping purpose already exists, stop and redirect to `update-command`. Use when the user asks to add or define a custom project command.
 ---
 
 # create-command
 
 ## Purpose
 
-Create a single command-style repository skill under [`.agents/skills/`](../) that does not already exist. Refuse overlapping additions — those belong to `update-command`.
+Create a single command-style repository skill under [`.cursor/skills`](../../../.cursor/skills) that does not already exist. Refuse overlapping additions — those belong to `update-command`.
 
 ## Required Input
 
@@ -20,12 +20,12 @@ If the purpose is too vague to compress without losing meaning → ask one focus
 ## Procedure
 
 ### Step 1 — Confirm the workflow is new
-- List every skill under [`.agents/skills/`](../).
+- List every skill under [`.cursor/skills`](../../../.cursor/skills).
 - Read each skill's frontmatter `name` and `description`.
 - If any existing skill's purpose overlaps with the requested one → STOP. Tell the user to run `update-command` instead. Do not proceed.
 
 ### Step 2 — Confirm the skill name and path
-- Path: [`.agents/skills/<name>/SKILL.md`](../) — kebab-case `<name>`, exactly one skill directory.
+- Path: [`.cursor/skills/<name>/SKILL.md`](../../../.cursor/skills) — kebab-case `<name>`, exactly one skill directory.
 - If the name collides with an existing skill → ask, do not pick.
 
 ### Step 3 — Write the skill
@@ -55,7 +55,7 @@ Argument: <one sentence — what the argument is and a literal example>. Omit th
 - Do NOT add sections the user didn't request.
 
 ### Step 4 — Create in one pass
-- Create exactly one file: [`.agents/skills/<name>/SKILL.md`](../).
+- Create exactly one file: [`.cursor/skills/<name>/SKILL.md`](../../../.cursor/skills).
 - Do NOT create supporting files unless the user explicitly asked for them.
 
 ### Step 5 — Report
@@ -70,8 +70,8 @@ Reply in chat with: the new file path, the skill name, and the `description` lin
 - Do NOT add explanations or rationale into the skill itself.
 - Do NOT hard-code a specific feature name or project-specific identifier — keep the command general and portable across projects.
 - Do NOT include destructive defaults (force flags, mutating remotes, deletes) unless the user explicitly asked for them.
-- Do NOT create `.Codex/commands` or `.claude/commands` files.
-- Do NOT touch any file outside the new [`.agents/skills/<name>/`](../) directory.
+- Do NOT create `.cursor/commands` or `.claude/commands` files.
+- Do NOT touch any file outside the new [`.cursor/skills/<name>/`](../../../.cursor/skills) directory.
 - Do NOT delete, rewrite, or reorganize (move between sections, open new sections, or open new files) existing content as part of the new addition unless the user explicitly approved it.
 
 ## When to Ask Instead of Acting

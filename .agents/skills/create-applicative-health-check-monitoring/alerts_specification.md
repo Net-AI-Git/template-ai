@@ -21,7 +21,7 @@ Specification of all <N> OpenSearch alerts for the <PROJECT_DISPLAY_NAME> projec
 | Column | Value |
 |---|---|
 | **A — Alert Name** | `<ALERT_NAME>` |
-| **B — PPL Query** | See [`opensearch_queries.md`](opensearch_queries.md) |
+| **B — PPL Query** | See [`opensearch_queries.md`](../../../.cursor/skills/create-applicative-health-check-monitoring/opensearch_queries.md) |
 | **C — Description** | Triggered when /api/monitor/applicative-health-check reports an unhealthy dependency for <microservice_slug> (<comma-separated dependency labels>). The Redis dependency is included in /applicative-health-check; /redis-queues-check returns queue depth only and is not used for alerting. |
 | **D — Affected Services** | <one-line description of what stage of the pipeline is broken when this microservice is down>. |
 | **E — Severity Level** | Critical |

@@ -5,13 +5,13 @@ Typed, LLM-callable adapters that expose approved business capabilities to agent
 
 ## Contains
 - Related tools grouped by domain in `<domain_name>_tools.py`.
-- Tool input and output models in [`../schemas/`](../schemas/) when Pydantic contracts are required.
+- Tool input and output models in [`../schemas/`](../schemas) when Pydantic contracts are required.
 
 ## Coding Rules
 - Each tool performs one narrow action with a clear name and runtime-consumed description.
 - Tool parameters and return values use the annotations required for schema generation and validation.
 - Validate model-provided arguments before calling a service.
-- Tools call services only. External clients and persistence remain in [`../repositories/`](../repositories/).
+- Tools call services only. External clients and persistence remain in [`../repositories/`](../repositories).
 - Return only the data the agent needs. Bound large results by count or size.
 - Read-only behavior is the default. Mutating or irreversible tools declare an approval requirement and must be resumable through orchestration.
 - Mutating operations are idempotent where possible and carry `task_data` and `flow_id` through the service boundary.
@@ -25,7 +25,7 @@ Typed, LLM-callable adapters that expose approved business capabilities to agent
 - No unbounded output or raw external-system response dumps.
 
 ## See Also
-- [`../agents/AGENTS.md`](../agents/AGENTS.md) — tool assignment and agent boundaries.
-- [`../orchestration/AGENTS.md`](../orchestration/AGENTS.md) — approvals, budgets, and resumable execution.
-- [`../services/AGENTS.md`](../services/AGENTS.md) — business capabilities called by tools.
-- [`../schemas/AGENTS.md`](../schemas/AGENTS.md) — typed tool contracts.
+- [`.cursor/rules/src-agents.mdc`](../../.cursor/rules/src-agents.mdc) — tool assignment and agent boundaries.
+- [`.cursor/rules/src-orchestration.mdc`](../../.cursor/rules/src-orchestration.mdc) — approvals, budgets, and resumable execution.
+- [`.cursor/rules/src-services.mdc`](../../.cursor/rules/src-services.mdc) — business capabilities called by tools.
+- [`.cursor/rules/src-schemas.mdc`](../../.cursor/rules/src-schemas.mdc) — typed tool contracts.

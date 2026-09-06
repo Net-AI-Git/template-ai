@@ -1,13 +1,13 @@
 ---
 name: create-plan
-description: Draft a branch Implementation Plan under `project/plans` through focused questions. Captures goal, success criteria, architectural decisions, and final deliverable before code is written. Use for structured pre-implementation planning requests.
+description: Draft a branch Implementation Plan under `plans` through focused questions. Captures goal, success criteria, architectural decisions, and final deliverable before code is written. Use for structured pre-implementation planning requests.
 ---
 
 # create-plan
 
 ## Purpose
 
-Produce a single, per-branch Implementation Plan under [`project/plans/`](../../../project/plans/) that records what the user wants to achieve, the constraints, the architectural decisions, and the final deliverable — **before** any code is written. One plan file per Git branch.
+Produce a single, per-branch Implementation Plan under [`plans/<branch-name>.md`](../../../plans/) that records what the user wants to achieve, the constraints, the architectural decisions, and the final deliverable — **before** any code is written. One plan file per Git branch.
 
 ## Required Input
 
@@ -19,7 +19,7 @@ Ask for these in order. Ask **one focused question per turn**. Never guess, neve
 4. **Architectural Decisions** — bullet list: layer placement, chosen patterns, libraries, integration points, trade-offs already decided.
 5. **Scope** — in-scope files/areas + explicit out-of-scope items.
 6. **Final Deliverable** — one paragraph: exactly what the finished artifact looks like (endpoints, files, behavior, output shape).
-7. **SDD(s) impacted** — which per-feature SDD under [`project/docs/`](../../../project/docs/) this plan will update when shipped (per [`project/plans/AGENTS.md`](../../../project/plans/AGENTS.md:1)). If none → the user must say "none" explicitly.
+7. **SDD(s) impacted** — which per-feature SDD under [`docs`](../../../docs) this plan will update when shipped (per [`.cursor/rules/plans.mdc`](../../../.cursor/rules/plans.mdc:1)). If none → the user must say "none" explicitly.
 8. **Rollback Strategy** — one line: how to revert if the change ships badly.
 
 If the user provides multiple answers at once, use them and skip only the ones already answered.
@@ -32,7 +32,7 @@ If the user provides multiple answers at once, use them and skip only the ones a
 - Sanitize the name for a filename: keep it as the user typed it, replacing `/` with `-` only if the branch contains slashes (e.g. `feature/foo` → `feature-foo.md`). Confirm the resulting filename back to the user in one line.
 
 ### Step 2 — Check if the plan file already exists
-- Target path: [`project/plans/<branch-name>.md`](../../../project/plans/).
+- Target path: [`plans/<branch-name>.md`](../../../plans/).
 - If the file exists → ask the user exactly: **append / overwrite / abort**, using the `AskUserQuestion` tool (one question, the three options as choices). Do NOT default. Wait for the choice.
   - `append` → new content is appended under a dated `## Revision — YYYY-MM-DD` section at the bottom; existing content is untouched.
   - `overwrite` → replace the file entirely with the new plan.
@@ -44,7 +44,7 @@ If the user provides multiple answers at once, use them and skip only the ones a
 - Do not proceed to writing until every item has an answer (an explicit "none" counts as an answer).
 
 ### Step 4 — Write the plan
-Use this exact template. Match the tone of [`project/plans/AGENTS.md`](../../../project/plans/AGENTS.md:1) — scoped, time-bound, no fluff.
+Use this exact template. Match the tone of [`.cursor/rules/plans.mdc`](../../../.cursor/rules/plans.mdc:1) — scoped, time-bound, no fluff.
 
 ```
 # <Branch Name> — Implementation Plan
@@ -76,7 +76,7 @@ Use this exact template. Match the tone of [`project/plans/AGENTS.md`](../../../
 <paragraph>
 
 ## SDD(s) Impacted
-- <path under project/docs/ or "none">
+- <path under docs/ or "none">
 
 ## Rollback Strategy
 <one line>
@@ -95,8 +95,8 @@ Reply with: the file path written, the branch name, and the plan `Status` line v
 - Do NOT overwrite an existing plan without explicit `overwrite` confirmation.
 - Do NOT invent goal/criteria/decisions the user did not state.
 - Do NOT add sections beyond the template in Step 4.
-- Do NOT touch any file other than [`project/plans/<branch-name>.md`](../../../project/plans/).
-- Do NOT bake rule violations into the plan — if the user's plan requires violating a rule under [`.Codex/rules/`](../../../.Codex/rules/), surface the conflict in one sentence and stop.
+- Do NOT touch any file other than [`plans/<branch-name>.md`](../../../plans/).
+- Do NOT bake rule violations into the plan — if the user's plan requires violating a rule under [`.cursor/rules`](../../../.cursor/rules), surface the conflict in one sentence and stop.
 - Do NOT begin implementation of the plan — this skill only writes the plan document.
 
 ## When to Ask Instead of Acting
@@ -104,7 +104,7 @@ Reply with: the file path written, the branch name, and the plan `Status` line v
 - The branch name is missing or ambiguous.
 - A file with the same branch name already exists (append / overwrite / abort).
 - The user gives a goal or deliverable too vague to write down as one paragraph.
-- The plan conflicts with [`.Codex/rules/`](../../../.Codex/rules/) or an existing SDD under [`project/docs/`](../../../project/docs/).
+- The plan conflicts with [`.cursor/rules`](../../../.cursor/rules) or an existing SDD under [`docs`](../../../docs).
 - The user asks the skill to also implement the plan — clarify that this skill only drafts the plan.
 
 Ask one focused question, then stop.

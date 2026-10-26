@@ -1,0 +1,2 @@
+-i https://repo/artifactory/api/pypi/pypi-remote/simple --trusted-host repo
+poetry==2.1.1

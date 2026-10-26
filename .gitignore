@@ -1,0 +1,9 @@
+# Separate repositories checked out inside this workspace. Each is cloned from its own
+# remote and updated there — tracking them here pins a commit no consumer reads, and a
+# gitlink with no .gitmodules hands whoever clones this repository an empty directory.
+.claude/
+dev-docs/
+
+# Raw audit output written to the workspace root. Scratch, never source.
+# Anchored — a leading underscore carries no meaning further down the tree.
+/_*.txt

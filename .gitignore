@@ -7,3 +7,7 @@ dev-docs/
 # Raw audit output written to the workspace root. Scratch, never source.
 # Anchored — a leading underscore carries no meaning further down the tree.
 /_*.txt
+
+# Implementation plans. They stay on this machine, never committed.
+# Anchored — only the folder at the workspace root.
+/plans/

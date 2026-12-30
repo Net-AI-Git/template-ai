@@ -4,10 +4,11 @@
 After cloning, replace every `<FILL_ME>` / `<project-name>` placeholder:
 1. `pyproject.toml` → `name` — set the service name.
 2. `README.md` clone commands below → replace `<project-name>` with the new repo name.
-3. `.env` → fill every `<FILL_ME>` value (copy from the template `.env`, see path at the bottom).
+3. `.env` → fill every `<FILL_ME>` value (copy from `.env.example`).
 4. `src/conts.py` → `SPLUNK_APP_NAME` — set the Splunk sourcetype for this service.
+5. `pyproject.toml` → `url` under `[[tool.poetry.source]]` — set the package index address before the first install.
 
-Internal build infrastructure (artifactory / docker-local-repo / GitLab host) is pre-wired and works as-is inside the org — do not change it.
+Internal build infrastructure (docker-local-repo) is pre-wired and works as-is inside the org — do not change it.
 
 #### Local Run
 - Copy the .env file to your local repo, this file contains the environment variables.
@@ -34,7 +35,7 @@ poetry install
 - Clone the template into a new project 
 ```bash
 # 1. Clone the existing repository
-git clone https://gitlab.migdal-group.co.il/ai/<project-name>.git
+git clone https://<FILL_ME>/<project-name>.git
  
 # 2. Move into the cloned repository directory
 cd <project-name>
@@ -45,7 +46,7 @@ git remote remove origin
 # 4. (Create a new repo in GitLab manually)
  
 # 5. Add the new remote
-git remote add origin https://gitlab.migdal-group.co.il/ai/*new_repo*.git
+git remote add origin https://<FILL_ME>/*new_repo*.git
  
 # 6. Push all branches to the new repo
 git push --all origin
@@ -55,10 +56,4 @@ git push --tags origin
  
 # 8. Verify remotes (optional)
 git remote -v
-```
-
-- Copy the .env file to the root   
-Template .env is at:
-```
-\\naswp-ssd2\shared_folders2\Data Analytics\ai-department\technical\template-repo-dot-env\
 ```

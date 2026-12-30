@@ -57,5 +57,3 @@ git push --tags origin
 # 8. Verify remotes (optional)
 git remote -v
 ```
-
-- Copy `.env.example` to `.env` in the root and fill every `<FILL_ME>` value locally.
